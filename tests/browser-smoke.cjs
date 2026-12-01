@@ -205,7 +205,9 @@ async function main() {
     const ciArgs = process.env.BROWSER_NO_SANDBOX === '1'
         ? ['--no-sandbox', '--disable-dev-shm-usage']
         : [];
+    const headed = process.env.BROWSER_HEADED === '1';
     browser = spawn(browserPath, [
+        ...(headed ? [] : ['--headless=new']),
         `--user-data-dir=${profile}`, '--remote-debugging-port=0',
         `--load-extension=${extension}`, `--disable-extensions-except=${extension}`,
         '--no-first-run', '--no-default-browser-check', '--disable-sync',
@@ -219,7 +221,8 @@ async function main() {
     const [port, endpoint] = fs.readFileSync(activePort, 'utf8').trim().split(/\r?\n/);
     browserClient = new CDP(`ws://127.0.0.1:${port}${endpoint}`);
     report.browser = (await browserClient.send('Browser.getVersion')).product;
-    console.log('Browser:', report.browser);
+    report.browserMode = headed ? 'headed' : 'headless';
+    console.log('Browser:', report.browser, `(${report.browserMode})`);
     const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
     const page = new CDP(targets.find(target => target.type === 'page').webSocketDebuggerUrl);
     clients.push(page);

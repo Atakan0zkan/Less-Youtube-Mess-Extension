@@ -14,29 +14,6 @@ const ENGLISH_LANGUAGE_OVERRIDE = 'en';
 let activeLanguageOverride = '';
 let englishMessagesPromise = null;
 
-const TRUE_SETTING_VALUES = new Set(['true', '1', 'yes', 'on']);
-const FALSE_SETTING_VALUES = new Set(['false', '0', 'no', 'off']);
-
-function coerceBooleanLike(value, fallback) {
-  if (typeof value === 'boolean') return value;
-
-  if (typeof value === 'string') {
-    const normalized = value.trim().toLowerCase();
-    if (TRUE_SETTING_VALUES.has(normalized)) return true;
-    if (FALSE_SETTING_VALUES.has(normalized)) return false;
-  }
-
-  return fallback;
-}
-
-function normalizeSettings(raw = {}) {
-  const normalized = {};
-  SETTINGS_KEYS.forEach(key => {
-    normalized[key] = coerceBooleanLike(raw[key], DEFAULTS[key]);
-  });
-  return normalized;
-}
-
 function normalizeLocalPrefs(raw = {}) {
   const theme = raw.theme === 'light' ? 'light' : 'dark';
   return {

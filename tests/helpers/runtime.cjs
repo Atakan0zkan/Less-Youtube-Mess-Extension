@@ -110,8 +110,12 @@ function environment(file = 'content.js') {
     });
     context.window = context;
     context.self = context;
-    vm.runInContext(source('shared/constants.js'), context, { filename: 'shared/constants.js' });
-    vm.runInContext(source(file), context, { filename: file });
+    const scripts = file === 'content.js'
+        ? JSON.parse(source('manifest.json')).content_scripts[0].js
+        : ['shared/constants.js', file];
+    for (const script of scripts) {
+        vm.runInContext(source(script), context, { filename: script });
+    }
     return {
         context, document, nodes, timers, timerDelays, microtasks, pending, writes, observers, warnings, errors,
         run: code => vm.runInContext(code, context),

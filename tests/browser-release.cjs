@@ -4,7 +4,7 @@
 
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
-const { displayFeatures, specialFeatures } = require('./helpers/feature-matrix.cjs');
+const { displayFeatures, coveredFeatureKeys } = require('./helpers/feature-matrix.cjs');
 const budgets = require('./helpers/budgets.cjs');
 
 module.exports = async function releaseChecks({ page, popup, settings, navigate, content, until, report, network, syncBudget }) {
@@ -42,8 +42,7 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
         assert.ok(duration <= budgets.settingPropagationMs, `${key} propagation took ${Math.round(duration)}ms`);
     };
     report.metrics.settingPropagationMs = [];
-    const covered = [...new Set([...displayFeatures.map(([key]) => key), ...specialFeatures])].sort();
-    assert.deepEqual(covered, keys.toSorted());
+    assert.deepEqual(coveredFeatureKeys(), keys.toSorted());
 
     await popup.evaluate('chrome.storage.local.set({extension_enabled:true})');
     await settings(defaults);

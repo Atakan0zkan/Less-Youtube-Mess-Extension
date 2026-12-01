@@ -32,7 +32,9 @@ const specialScenarios = {
     disable_auto_dubbing: 'audio bridge selects the original track once and preserves the native audio menu',
     default_subscriptions: 'SPA routes preserve preferences without leaking subscription layout or work'
 };
-const specialFeatures = Object.keys(specialScenarios);
+function coveredFeatureKeys() {
+    return [...new Set([...displayFeatures.map(([key]) => key), ...Object.keys(specialScenarios)])].sort();
+}
 
 function requiredBrowserChecks(keys) {
     return [...new Set([
@@ -42,4 +44,4 @@ function requiredBrowserChecks(keys) {
     ])];
 }
 
-module.exports = { displayFeatures, specialFeatures, requiredBrowserChecks };
+module.exports = { displayFeatures, coveredFeatureKeys, requiredBrowserChecks };

@@ -5,13 +5,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { environment, element, descriptionItem, settle } = require('./helpers/runtime.cjs');
-const { displayFeatures, specialFeatures } = require('./helpers/feature-matrix.cjs');
+const { coveredFeatureKeys } = require('./helpers/feature-matrix.cjs');
 
 const keys = Array.from(environment().context.SETTINGS_KEYS);
 
 test('coverage: every setting has an explicit browser scenario', () => {
-    const covered = [...new Set([...displayFeatures.map(([key]) => key), ...specialFeatures])].sort();
-    assert.deepEqual(covered, keys.toSorted(), 'Add a real browser scenario whenever a setting is added');
+    assert.deepEqual(coveredFeatureKeys(), keys.toSorted(), 'Add a real browser scenario whenever a setting is added');
 });
 
 for (const key of keys) {

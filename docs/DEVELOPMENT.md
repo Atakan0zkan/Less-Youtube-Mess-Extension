@@ -17,7 +17,9 @@ The extension follows a small Manifest V3 structure:
 ```text
 manifest.json          Extension manifest, permissions, CSP, content script registration
 shared/constants.js    Shared settings keys, defaults, and centralized YouTube selectors
-content.js             YouTube content script: settings, DOM handling, navigation, observers
+content.js             Content entry point: settings, shared DOM helpers, navigation, observers
+content/controls.js    Player, control, Premium popup, and transcript supplements
+content/descriptions.js Bounded, lazy subscription description pipeline
 page-audio-bridge.js   Page-context bridge for best-effort original audio selection
 styles.css             CSS hiding rules via html attributes and :has() selectors
 popup.html             Extension popup UI
@@ -34,7 +36,7 @@ The main pattern is:
 1. `popup.js` saves feature settings to `chrome.storage.sync`.
 2. `content.js` reads those settings and writes attributes onto `<html>`, such as `hide_shorts="true"`.
 3. `styles.css` uses those attributes to hide YouTube UI quickly.
-4. `content.js` supplements CSS where YouTube re-renders custom elements, such as likes, topbar controls, Premium backdrops, autoplay, thumbnail previews, and lazy-loaded subscription descriptions.
+4. `content/controls.js` supplements CSS for controls, Premium backdrops, autoplay, thumbnail previews and transcripts. `content/descriptions.js` manages lazy subscription descriptions. Both load before `content.js`, which owns startup and lifecycle events.
 5. `page-audio-bridge.js` runs in YouTube's page context only to request the original audio track through YouTube's internal player methods when automatic dubbing is disabled.
 
 ## Technical Notes
@@ -74,6 +76,8 @@ The main pattern is:
 
 ## Development Checks
 
+Authored source files must not exceed 800 physical lines, including comments and blank lines. `npm run check` enforces this limit for tracked and new non-ignored source files; documentation, data, dependencies and generated captures are excluded. Split by responsibility rather than compressing lines.
+
 Before packaging or deploying, run the complete dependency-free gate with Node 22 or newer:
 
 ```sh
@@ -83,6 +87,8 @@ npm run test:release
 This runs syntax and whitespace checks, all unit/regression/security/performance/localization tests, the real unpacked extension's feature scenarios, and the 24-language popup layout matrix. Missing browsers, failures, skipped/TODO tests, timeouts or source changes during a run fail the gate. `package.bat` runs this gate before creating a new ZIP.
 
 Brave is detected automatically in standard Windows installations. Set `BROWSER_PATH` explicitly for another compatible Chromium executable (Chrome for Testing in CI). The runner never downloads a browser. Test writes are paced below Chrome's real sync-storage quota, so a full run takes several minutes.
+
+Local browser tests run headless by default and do not open desktop windows. Set `BROWSER_HEADED=1` only when you explicitly want to watch a debugging run. GitHub Actions keeps its headed checks on a virtual display.
 
 Results, stage logs, browser metrics and failure screenshots are written to an ignored, timestamped `test-results/release-*/` folder. `report.json` identifies the version, commit and SHA-256 of runtime/test inputs; `report.md` is the short summary. No commit, push, publication or ZIP replacement is performed by the test command.
 

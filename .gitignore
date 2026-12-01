@@ -26,8 +26,3 @@ playwright-report/
 # (binaries, caches, and browser state such as Login Data / Cookies)
 store_assets/chrome_temp_profile/
 *_temp_profile/
-
-# Local Chrome temp profiles / screenshot workdirs — never commit
-# (binaries, caches, and browser state such as Login Data / Cookies)
-store_assets/chrome_temp_profile/
-*_temp_profile/

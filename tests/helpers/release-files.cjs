@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const runtimeEntries = Object.freeze([
     'manifest.json', 'content.js', 'styles.css', 'page-audio-bridge.js',
-    'popup.html', 'popup.js', 'popup.css', 'shared', 'icons', '_locales',
+    'popup.html', 'popup.js', 'popup.css', 'shared', 'content', 'icons', '_locales',
     'LICENSE', 'COPYRIGHT'
 ]);
 

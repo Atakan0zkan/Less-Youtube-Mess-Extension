@@ -65,7 +65,7 @@ jobs:
       # Proven harness: tests/browser-smoke.cjs drives the real unpacked
       # extension via CDP in a disposable profile; YouTube document requests
       # are intercepted with controlled fixtures (mocked API, no external net).
-      # Headed Chrome needed (extensions don't init headless) -> xvfb.
+      # Preserve headed coverage on CI's virtual display; local runs are headless.
       - name: Install Chrome for Testing
         id: chrome
         uses: browser-actions/setup-chrome@latest
@@ -74,6 +74,7 @@ jobs:
         env:
           BROWSER_PATH: ${{ steps.chrome.outputs.chrome-path }}
           BROWSER_NO_SANDBOX: '1'
+          BROWSER_HEADED: '1'
         run: xvfb-run -a npm run test:release
 
       - name: Upload release diagnostics
@@ -118,6 +119,7 @@ jobs:
         env:
           BROWSER_PATH: ${{ steps.chrome.outputs.chrome-path }}
           BROWSER_NO_SANDBOX: '1'
+          BROWSER_HEADED: '1'
         run: xvfb-run -a node tests/browser-smoke.cjs --live
 
       - name: Open informational issue on live failure (no code blame)

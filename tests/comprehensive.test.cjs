@@ -25,7 +25,9 @@ test('static: manifest least-privilege contract', () => {
   assert.deepEqual(m.content_scripts[0].matches, ['https://www.youtube.com/*']);
   assert.deepEqual(m.web_accessible_resources[0].matches, ['https://www.youtube.com/*']);
   assert.deepEqual(m.web_accessible_resources[0].resources, ['page-audio-bridge.js']);
-  assert.deepEqual(m.content_scripts[0].js, ['shared/constants.js', 'content.js']);
+  assert.deepEqual(m.content_scripts[0].js, [
+    'shared/constants.js', 'content/controls.js', 'content/descriptions.js', 'content.js'
+  ]);
   assert.ok(m.content_scripts[0].css.includes('styles.css'));
   assert.equal(m.content_scripts[0].run_at, 'document_start');
   assert.equal(m.minimum_chrome_version, '105');
@@ -101,8 +103,9 @@ test('static: CSS policy — no dub-menu hiding, no global overflow, scoped clip
   assert.ok(css.includes('clip-path: inset(0)'));
 });
 
-test('static: selector centralization — no hardcoded item selectors in content.js', () => {
-  const content = source('content.js');
+test('static: selector centralization — no hardcoded item selectors in content scripts', () => {
+  const scripts = JSON.parse(source('manifest.json')).content_scripts[0].js;
+  const content = scripts.filter(file => file !== 'shared/constants.js').map(source).join('\n');
   const constants = source('shared/constants.js');
   assert.ok(constants.includes('ytd-rich-item-renderer'));
   assert.ok(!content.includes('ytd-rich-item-renderer'));
@@ -115,10 +118,10 @@ test('static: selector centralization — no hardcoded item selectors in content
 
 test('static: packaging — zip helper and required files exist', () => {
   const bat = source('package.bat');
-  for (const f of ['page-audio-bridge.js', 'shared', 'icons', '_locales', 'manifest.json', 'content.js', 'styles.css', 'popup.html']) {
+  for (const f of ['page-audio-bridge.js', 'shared', 'content', 'icons', '_locales', 'manifest.json', 'content.js', 'styles.css', 'popup.html']) {
     assert.ok(bat.includes(f), `package.bat missing ${f}`);
   }
-  for (const f of ['manifest.json', 'content.js', 'styles.css', 'popup.html', 'popup.js', 'page-audio-bridge.js', 'shared/constants.js']) {
+  for (const f of ['manifest.json', 'content.js', 'content/controls.js', 'content/descriptions.js', 'styles.css', 'popup.html', 'popup.js', 'page-audio-bridge.js', 'shared/constants.js']) {
     assert.ok(existsSync(join(root, f)), `missing ${f}`);
   }
   const bridge = source('page-audio-bridge.js');

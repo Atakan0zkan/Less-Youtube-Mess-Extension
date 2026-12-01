@@ -14,7 +14,9 @@ test('performance: runtime payload and expensive content files stay within revie
     const files = runtimeFiles(root);
     const total = files.reduce((bytes, file) => bytes + fs.statSync(path.join(root, file)).size, 0);
     assert.ok(total <= budgets.runtimeBytes, `${total} runtime bytes exceeds ${budgets.runtimeBytes}`);
-    assert.ok(fs.statSync(path.join(root, 'content.js')).size <= budgets.contentScriptBytes);
+    const scripts = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'))).content_scripts[0].js;
+    const scriptBytes = scripts.reduce((bytes, file) => bytes + fs.statSync(path.join(root, file)).size, 0);
+    assert.ok(scriptBytes <= budgets.contentScriptBytes, `${scriptBytes} content-script bytes exceeds ${budgets.contentScriptBytes}`);
     assert.ok(fs.statSync(path.join(root, 'styles.css')).size <= budgets.contentCssBytes);
 });
 

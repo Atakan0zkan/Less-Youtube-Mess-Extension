@@ -110,3 +110,26 @@ self.LIVE_PREMIERE_PATTERNS = {
     badgeText: /(yakında|canlı|live|premiere|upcoming|ilk gösterim|i̇lk gösterim|estreno|première|premieren|anteprima|프리미어|プレミア公開|próximamente|em breve|estreia|ao vivo|bald|prossimamente|прямой эфир|в эфире|премьера|скоро|siaran langsung|tayang perdana|مباشر|بث مباشر|العرض الأول|قريبًا|直播|首播|即将开始|即將開始|na żywo|wkrótce|trực tiếp|công chiếu|sắp diễn ra|สด|พรีเมียร์|เร็วๆ นี้|binnenkort|наживо|прем'єра|незабаром|زنده|پخش زنده|نمایش برتر|به‌زودی|লাইভ|প্রিমিয়ার|শীঘ্রই|langsung|tayangan perdana|akan datang)/i,
     scheduledText: /(planlandı|scheduled for|programado|programmé|geplant|programmato|予定|예정|निर्धारित)/i
 };
+
+const TRUE_SETTING_VALUES = new Set(['true', '1', 'yes', 'on']);
+const FALSE_SETTING_VALUES = new Set(['false', '0', 'no', 'off']);
+
+function coerceBooleanLike(value, fallback) {
+    if (typeof value === 'boolean') return value;
+
+    if (typeof value === 'string') {
+        const normalized = value.trim().toLowerCase();
+        if (TRUE_SETTING_VALUES.has(normalized)) return true;
+        if (FALSE_SETTING_VALUES.has(normalized)) return false;
+    }
+
+    return fallback;
+}
+
+function normalizeSettings(raw = {}) {
+    const normalized = {};
+    for (const key of SETTINGS_KEYS) {
+        normalized[key] = coerceBooleanLike(raw[key], DEFAULTS[key]);
+    }
+    return normalized;
+}
