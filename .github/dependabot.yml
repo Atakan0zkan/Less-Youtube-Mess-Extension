@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Atakan Özkan
+# SPDX-License-Identifier: AGPL-3.0-only
+# See COPYRIGHT and LICENSE in the project root.
+
+# Weekly cycle shared by all projects: Dependabot scans on Monday 06:00 and the
+# weekly Claude routine (Tuesday 10:00) reviews and merges the update PRs.
+# The extension has no npm dependencies, so only GitHub Actions are tracked.
+# Cooldown: a new release must be 5 days old before it is proposed.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Istanbul
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
