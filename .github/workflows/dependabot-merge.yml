@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2026 Atakan Özkan
+# SPDX-License-Identifier: AGPL-3.0-only
+# See COPYRIGHT and LICENSE in the project root.
+
+# Merges a tested Dependabot GitHub Actions minor/patch group after the blocking
+# offline-tests and e2e jobs passed on the exact pull request revision.
+# It never checks out or runs pull request code. Majors and failing PRs are left
+# to the weekly Claude routine (Tuesday 10:00).
+# GitHub Actions updates change workflow files, which GITHUB_TOKEN may not merge:
+# they are merged here only when the DEPENDABOT_MERGE_TOKEN secret (fine-grained
+# PAT: Contents, Pull requests, Workflows) exists; otherwise the routine merges them.
+name: Dependabot merge
+
+on:
+  workflow_run:
+    workflows: [On-demand tests]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dependabot-merge
+  cancel-in-progress: false
+
+jobs:
+  merge-tested-updates:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN || github.token }}
+      HAS_MERGE_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN != '' }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Check exact revision and merge the minor/patch group
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          run=$(gh api "repos/$repo/actions/runs/$RUN_ID")
+          pr=$(jq -c '.pull_requests | if length == 1 then .[0] else empty end' <<< "$run")
+          [[ -n "$pr" ]] || exit 0
+          number=$(jq -r '.number' <<< "$pr")
+          [[ "$number" =~ ^[0-9]+$ ]]
+          tested_sha=$(jq -r '.head_sha' <<< "$run")
+          tested_base=$(jq -r '.base.sha' <<< "$pr")
+          details=$(gh api "repos/$repo/pulls/$number")
+          if ! jq -e --arg repo "$repo" --arg sha "$tested_sha" --arg base "$tested_base" '
+            .state == "open" and (.draft | not) and .user.login == "dependabot[bot]" and
+            .base.ref == "main" and .base.repo.full_name == $repo and .base.sha == $base and
+            .head.repo.full_name == $repo and .head.sha == $sha and .mergeable == true and
+            (.head.ref | test("^dependabot/(github_actions/github-actions)-[0-9a-f]+$"))
+          ' <<< "$details" > /dev/null; then
+            echo "Not an eligible, up-to-date Dependabot minor/patch group; leaving it for review."
+            exit 0
+          fi
+          ref=$(jq -r '.head.ref' <<< "$details")
+          if [[ "$ref" == dependabot/github_actions/* ]]; then
+            [[ "$HAS_MERGE_TOKEN" == "true" ]] || { echo "No DEPENDABOT_MERGE_TOKEN; leaving it for review."; exit 0; }
+            allowed='^\.github/workflows/[^/]+\.ya?ml$'
+          else
+            allowed='NONE'
+          fi
+          gh api --paginate --slurp "repos/$repo/pulls/$number/commits" |
+            jq -e 'flatten | length > 0 and all(.author.login == "dependabot[bot]")' > /dev/null
+          gh api --paginate --slurp "repos/$repo/pulls/$number/files?per_page=100" |
+            jq -e --arg allowed "$allowed" 'flatten | length > 0 and all(
+              .status == "modified" and (.filename | test($allowed))
+            )' > /dev/null
+          gh pr merge "$number" --repo "$repo" --squash --match-head-commit "$tested_sha"
