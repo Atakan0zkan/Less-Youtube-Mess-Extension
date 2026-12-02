@@ -43,6 +43,35 @@ jobs:
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
+          group_branch='^dependabot/(github_actions/github-actions)-[0-9a-f]+$'
+          # Ungrouped PRs (security updates) are merged only when the GitHub Advisory
+          # Database lists a vulnerability that affects the old version but not the new
+          # one, and the update stays within the same major version (0.x: same minor).
+          # Anything else ungrouped waits for the weekly Claude routine.
+          advisories() {
+            gh api -X GET advisories -f ecosystem="$1" -f affects="$2" -f per_page=100 --jq '[.[].ghsa_id]'
+          }
+          fixes_vulnerability() {
+            local title name old new ecosystem before after old_major old_minor new_major new_minor
+            title=$(jq -r '.title' <<< "$details")
+            [[ "$title" =~ [Bb]ump\ ([^[:space:]]+)\ from\ v?([0-9][^[:space:]]*)\ to\ v?([0-9][^[:space:]]*) ]] || return 1
+            name=${BASH_REMATCH[1]} old=${BASH_REMATCH[2]} new=${BASH_REMATCH[3]}
+            case "$ref" in
+              dependabot/npm_and_yarn/*) ecosystem=npm ;;
+              dependabot/pub/*) ecosystem=pub ;;
+              dependabot/github_actions/*) ecosystem=actions ;;
+              *) return 1 ;;
+            esac
+            IFS=. read -r old_major old_minor _ <<< "$old"
+            IFS=. read -r new_major new_minor _ <<< "$new"
+            [[ "$old_major" == "$new_major" ]] || return 1
+            [[ "$old_major" != 0 || "$old_minor" == "$new_minor" ]] || return 1
+            gh api --paginate --slurp "repos/$repo/pulls/$number/commits" |
+              jq -e 'flatten | all(.commit.message | test("version-update:semver-major") | not)' > /dev/null || return 1
+            before=$(advisories "$ecosystem" "$name@$old") || return 1
+            after=$(advisories "$ecosystem" "$name@$new") || return 1
+            jq -e -n --argjson before "$before" --argjson after "$after" '($before - $after) | length > 0' > /dev/null
+          }
           run=$(gh api "repos/$repo/actions/runs/$RUN_ID")
           pr=$(jq -c '.pull_requests | if length == 1 then .[0] else empty end' <<< "$run")
           [[ -n "$pr" ]] || exit 0
@@ -55,12 +84,16 @@ jobs:
             .state == "open" and (.draft | not) and .user.login == "dependabot[bot]" and
             .base.ref == "main" and .base.repo.full_name == $repo and .base.sha == $base and
             .head.repo.full_name == $repo and .head.sha == $sha and .mergeable == true and
-            (.head.ref | test("^dependabot/(github_actions/github-actions)-[0-9a-f]+$"))
+            (.head.ref | test("^dependabot/(github_actions)/"))
           ' <<< "$details" > /dev/null; then
-            echo "Not an eligible, up-to-date Dependabot minor/patch group; leaving it for review."
+            echo "Not an eligible, up-to-date Dependabot pull request; leaving it for review."
             exit 0
           fi
           ref=$(jq -r '.head.ref' <<< "$details")
+          if [[ ! "$ref" =~ $group_branch ]] && ! fixes_vulnerability; then
+            echo "Ungrouped update that fixes no published vulnerability, or a major; leaving it for review."
+            exit 0
+          fi
           if [[ "$ref" == dependabot/github_actions/* ]]; then
             [[ "$HAS_MERGE_TOKEN" == "true" ]] || { echo "No DEPENDABOT_MERGE_TOKEN; leaving it for review."; exit 0; }
             allowed='^\.github/workflows/[^/]+\.ya?ml$'
