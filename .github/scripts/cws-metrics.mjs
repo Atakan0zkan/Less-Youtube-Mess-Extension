@@ -6,7 +6,10 @@
 // into one JSON file for the local ops dashboard.
 // Needs CWS_TOKEN (chromewebstore.readonly), CWS_PUBLISHER_ID and CWS_ITEMS
 // (JSON array of {id, name}). Writes to argv[2] (default: cws-metrics.json).
-import { writeFileSync } from 'node:fs';
+// With CWS_PUBLIC_KEY_FILE set, the JSON is sealed (AES-256-GCM, key wrapped
+// with RSA-OAEP-256) so only the dashboard's local private key can read it.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { constants, createCipheriv, publicEncrypt, randomBytes } from 'node:crypto';
 
 const API = 'https://chromewebstore.googleapis.com/v2';
 const { CWS_TOKEN, CWS_PUBLISHER_ID, CWS_ITEMS } = process.env;
@@ -104,5 +107,24 @@ for (const { id, name } of JSON.parse(CWS_ITEMS)) {
     console.log(`${name}: ${daily.length} daily rows, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 }
 
-writeFileSync(out, JSON.stringify({ generatedAt: new Date().toISOString(), items }, null, 2));
+const payload = JSON.stringify({ generatedAt: new Date().toISOString(), items });
+const keyFile = process.env.CWS_PUBLIC_KEY_FILE;
+if (keyFile) {
+    const key = randomBytes(32);
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', key, iv);
+    const data = Buffer.concat([cipher.update(payload, 'utf8'), cipher.final()]);
+    const wrapped = publicEncrypt({
+        key: readFileSync(keyFile, 'utf8'),
+        padding: constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: 'sha256',
+    }, key);
+    writeFileSync(out, JSON.stringify({
+        v: 1, alg: 'RSA-OAEP-256+A256GCM', generatedAt: new Date().toISOString(),
+        key: wrapped.toString('base64'), iv: iv.toString('base64'),
+        tag: cipher.getAuthTag().toString('base64'), data: data.toString('base64'),
+    }));
+} else {
+    writeFileSync(out, payload);
+}
 console.log(`Wrote ${out}`);

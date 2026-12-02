@@ -5,8 +5,10 @@
 name: Store metrics
 
 # Daily read-only Chrome Web Store analytics (users, installs, ratings) for the
-# publisher's extensions, saved as the "store-metrics" artifact. The local ops
-# dashboard downloads the latest artifact with `gh`. Keyless (WIF), read-only scope.
+# publisher's extensions. The JSON is sealed with .github/store-metrics.pub.pem
+# and force-pushed as a single commit to the "store-metrics" branch; the local
+# ops dashboard reads it through the GitHub API and decrypts it with its private
+# key. Keyless (WIF), read-only store scope.
 
 on:
   schedule:
@@ -25,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write # force-push the sealed data file to the store-metrics branch
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,11 +52,19 @@ jobs:
           CWS_ITEMS: >-
             [{"id":"opoonnlbochomodkkaflhdfmghbbikkb","name":"Less YouTube Mess"},
              {"id":"cdnpjnmhmagmiefkleefgchgffeaacaa","name":"Hype"}]
-        run: node .github/scripts/cws-metrics.mjs cws-metrics.json
+          CWS_PUBLIC_KEY_FILE: .github/store-metrics.pub.pem
+        run: node .github/scripts/cws-metrics.mjs "$RUNNER_TEMP/cws-metrics.enc.json"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: store-metrics
-          path: cws-metrics.json
-          retention-days: 14
-          if-no-files-found: error
+      - name: Publish sealed data to the store-metrics branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir=$(mktemp -d)
+          cp "$RUNNER_TEMP/cws-metrics.enc.json" "$dir/"
+          cd "$dir"
+          git init -q -b store-metrics
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add cws-metrics.enc.json
+          git commit -q -m "store metrics $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" store-metrics
