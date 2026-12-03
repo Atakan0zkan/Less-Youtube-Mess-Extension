@@ -127,7 +127,7 @@ jobs:
 
       - name: Open informational issue on live failure (no code blame)
         if: steps.live.outcome == 'failure'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const title = `Live YouTube signal failed — ${new Date().toISOString().slice(0,10)} (informational, does not block builds)`;
@@ -158,7 +158,7 @@ jobs:
       issues: write
     steps:
       - name: Open or update [CI-TRIAGE] issue (English, no AI)
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const sha = context.sha.slice(0, 7);
