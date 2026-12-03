@@ -12,6 +12,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const { runtimeEntries } = require('./helpers/release-files.cjs');
 const { displayFeatures } = require('./helpers/feature-matrix.cjs');
 const { writeBudget } = require('./helpers/write-budget.cjs');
+const { replyToFixture } = require('./helpers/fixture-request.cjs');
 
 const root = path.resolve(__dirname, '..');
 const releaseMode = process.argv.includes('--release');
@@ -169,16 +170,16 @@ function monitorErrors(client) {
 }
 
 async function interceptFixtures(client) {
-    await client.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+    const reply = (method, params) => replyToFixture(client, method, params, report.diagnostics);
     client.on('Fetch.requestPaused', async event => {
         const url = new URL(event.request.url);
         if (['chrome-extension:', 'chrome:', 'about:', 'data:', 'blob:'].includes(url.protocol)) {
-            await client.send('Fetch.continueRequest', { requestId: event.requestId });
+            await reply('Fetch.continueRequest', { requestId: event.requestId });
             return;
         }
         let html;
         if (['https://www.youtube.com', 'https://example.test'].includes(url.origin) && url.pathname === '/favicon.ico' && !url.search) {
-            await client.send('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 204 });
+            await reply('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 204 });
             return;
         }
         if (url.origin === 'https://www.youtube.com') {
@@ -191,12 +192,13 @@ async function interceptFixtures(client) {
             html = '<!doctype html><title>Foreign fixture</title><h1>Outside YouTube</h1>';
         }
         if (html !== undefined) {
-            await client.send('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }], body: Buffer.from(html).toString('base64') });
+            await reply('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }], body: Buffer.from(html).toString('base64') });
         } else {
             report.network.denied.push(`${event.resourceType} ${url.origin}${url.pathname}`);
-            await client.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' });
+            await reply('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' });
         }
     });
+    await client.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
 }
 
 async function main() {

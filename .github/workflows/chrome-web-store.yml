@@ -1,0 +1,169 @@
+# SPDX-FileCopyrightText: 2026 Atakan Özkan
+# SPDX-License-Identifier: AGPL-3.0-only
+# See COPYRIGHT and LICENSE in the project root.
+
+name: Chrome Web Store
+
+# Keyless publishing via Workload Identity Federation (no JSON key, no secret).
+# - Tag push vX.Y.Z (must equal manifest version): full release gate, zip,
+#   upload, submit for review.
+# - Manual run "status": read-only store/review status (connection test).
+# - Manual run "publish": same as a tag release, from main.
+# The publish job runs in the "chrome-web-store" environment; add a required
+# reviewer there to approve each submission by hand.
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'status = read store status only; publish = test, upload and submit main for review'
+        type: choice
+        options: [status, publish]
+        default: status
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-web-store
+  cancel-in-progress: false
+
+env:
+  CWS_PUBLISHER_ID: d67b4766-0b42-47fa-b44a-7778cae65863
+  CWS_ITEM_ID: opoonnlbochomodkkaflhdfmghbbikkb
+  GCP_WIF_PROVIDER: projects/451746488885/locations/global/workloadIdentityPools/github/providers/github-actions
+  GCP_SERVICE_ACCOUNT: cws-publisher@cws-publisher-516515.iam.gserviceaccount.com
+
+jobs:
+  status:
+    name: store status (read-only)
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore.readonly
+          create_credentials_file: false
+
+      - name: Fetch status
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: bash .github/scripts/cws.sh status
+
+  build:
+    name: release gate + package
+    if: >-
+      github.event_name == 'push' ||
+      (inputs.action == 'publish' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+
+      - name: Install deps
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chrome for Testing
+        id: chrome
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
+
+      - name: Full release gate
+        env:
+          BROWSER_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          BROWSER_NO_SANDBOX: '1'
+          BROWSER_HEADED: '1'
+        run: xvfb-run -a npm run test:release
+
+      - name: Check version and build store zip
+        id: package
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match manifest version $version"
+            exit 1
+          fi
+          mkdir -p dist
+          zip_path="dist/less-youtube-mess-v$version.zip"
+          node -e "process.stdout.write(require('./tests/helpers/release-files.cjs').runtimeFiles('.').join('\n'))" \
+            | zip -X -q "$zip_path" -@
+          unzip -l "$zip_path"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: store-package
+          path: dist/*.zip
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    name: upload + submit for review
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: chrome-web-store
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: store-package
+          path: dist
+
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 900s
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+
+      - name: Upload package
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          EXPECTED_VERSION: ${{ needs.build.outputs.version }}
+        run: bash .github/scripts/cws.sh upload "dist/less-youtube-mess-v${EXPECTED_VERSION}.zip"
+
+      - name: Submit for review
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: bash .github/scripts/cws.sh publish
+
+      - name: Status after submission
+        if: always() && steps.auth.outcome == 'success'
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: bash .github/scripts/cws.sh status

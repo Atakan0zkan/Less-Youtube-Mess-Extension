@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: 2026 Atakan Özkan
+# SPDX-License-Identifier: AGPL-3.0-only
+# See COPYRIGHT and LICENSE in the project root.
+
+name: Store metrics
+
+# Daily read-only Chrome Web Store analytics (users, installs, ratings) for the
+# publisher's extensions. The JSON is sealed with .github/store-metrics.pub.pem
+# and force-pushed as a single commit to the "store-metrics" branch; the local
+# ops dashboard reads it through the GitHub API and decrypts it with its private
+# key. Keyless (WIF), read-only store scope.
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-metrics
+  cancel-in-progress: true
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # force-push the sealed data file to the store-metrics branch
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/451746488885/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: cws-publisher@cws-publisher-516515.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore.readonly
+          create_credentials_file: false
+
+      - name: Collect metrics
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          CWS_PUBLISHER_ID: d67b4766-0b42-47fa-b44a-7778cae65863
+          CWS_ITEMS: >-
+            [{"id":"opoonnlbochomodkkaflhdfmghbbikkb","name":"Less YouTube Mess"},
+             {"id":"cdnpjnmhmagmiefkleefgchgffeaacaa","name":"Hype"}]
+          CWS_PUBLIC_KEY_FILE: .github/store-metrics.pub.pem
+        run: node .github/scripts/cws-metrics.mjs "$RUNNER_TEMP/cws-metrics.enc.json"
+
+      - name: Publish sealed data to the store-metrics branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir=$(mktemp -d)
+          cp "$RUNNER_TEMP/cws-metrics.enc.json" "$dir/"
+          cd "$dir"
+          git init -q -b store-metrics
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add cws-metrics.enc.json
+          git commit -q -m "store metrics $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" store-metrics
