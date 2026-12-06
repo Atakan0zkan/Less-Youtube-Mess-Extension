@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Ẩn số lượt thích trên video"
   },
-  "labelHypeButton": {
-    "message": "Nút Hype / Cảm ơn"
-  },
-  "descHypeButton": {
-    "message": "Ẩn nút ủng hộ Hype hoặc Cảm ơn bên dưới video"
-  },
   "labelEndScreen": {
     "message": "Gợi ý cuối video"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "Ẩn cửa sổ quảng bá YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "Phát trực tiếp"
+  },
+  "descLiveStreams": {
+    "message": "Ẩn các buổi phát trực tiếp sắp diễn ra hoặc đang phát"
+  },
   "labelPremieres": {
     "message": "Công chiếu"
   },
   "descPremieres": {
-    "message": "Ẩn các buổi phát trực tiếp sắp diễn ra hoặc đang phát"
+    "message": "Ẩn các buổi công chiếu sắp diễn ra hoặc đang phát"
   },
   "labelShorts": {
     "message": "Shorts"

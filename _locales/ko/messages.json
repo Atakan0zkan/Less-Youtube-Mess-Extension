@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "동영상의 좋아요 개수 숨기기"
   },
-  "labelHypeButton": {
-    "message": "Hype / Thanks 버튼"
-  },
-  "descHypeButton": {
-    "message": "동영상 아래의 Hype 또는 Thanks 후원 버튼을 숨깁니다"
-  },
   "labelEndScreen": {
     "message": "종료 화면 추천"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premium 프로모션 광고 숨기기"
   },
+  "labelLiveStreams": {
+    "message": "실시간 스트리밍"
+  },
+  "descLiveStreams": {
+    "message": "진행 중이거나 예정된 실시간 스트리밍 숨기기"
+  },
   "labelPremieres": {
     "message": "최초 공개"
   },
   "descPremieres": {
-    "message": "진행 중이거나 예정된 실시간 스트리밍 숨기기"
+    "message": "진행 중이거나 예정된 최초 공개 숨기기"
   },
   "labelShorts": {
     "message": "Shorts"

@@ -172,30 +172,36 @@ html[list_view="true"] ytd-browse[page-subtype="subscriptions"] ytd-reel-shelf-r
 }
 
 
-/* ===== 2b. LIVE / PREMIERE HIDING ===== */
-/* RISK-01 Tested: 2026-04 — overlay-style attribute for live/premiere detection */
-/* CSS :has() fallback for items not yet processed by JS */
-html[hide_live_premiere="true"] ytd-rich-item-renderer:has([overlay-style="LIVE"]),
-html[hide_live_premiere="true"] ytd-rich-item-renderer:has([overlay-style="UPCOMING"]),
-html[hide_live_premiere="true"] ytd-rich-item-renderer:has([aria-label*="Remind me"]),
-html[hide_live_premiere="true"] ytd-rich-grid-media:has([overlay-style="LIVE"]),
-html[hide_live_premiere="true"] ytd-rich-grid-media:has([overlay-style="UPCOMING"]),
-html[hide_live_premiere="true"] ytd-rich-grid-media:has([aria-label*="Remind me"]),
-html[hide_live_premiere="true"] yt-lockup-view-model:has([overlay-style="LIVE"]),
-html[hide_live_premiere="true"] yt-lockup-view-model:has([overlay-style="UPCOMING"]),
-html[hide_live_premiere="true"] yt-lockup-view-model:has([aria-label*="Remind me"]),
-html[hide_live_premiere="true"] ytd-grid-video-renderer:has([overlay-style="LIVE"]),
-html[hide_live_premiere="true"] ytd-grid-video-renderer:has([overlay-style="UPCOMING"]),
-html[hide_live_premiere="true"] ytd-grid-video-renderer:has([aria-label*="Remind me"]),
-html[hide_live_premiere="true"] ytd-video-renderer:has([overlay-style="LIVE"]),
-html[hide_live_premiere="true"] ytd-video-renderer:has([overlay-style="UPCOMING"]),
-html[hide_live_premiere="true"] ytd-video-renderer:has([aria-label*="Remind me"]),
-/* JS-marked elements via data-live-premiere attribute */
-html[hide_live_premiere="true"] ytd-rich-item-renderer[data-live-premiere="true"],
-html[hide_live_premiere="true"] ytd-rich-grid-media[data-live-premiere="true"],
-html[hide_live_premiere="true"] yt-lockup-view-model[data-live-premiere="true"],
-html[hide_live_premiere="true"] ytd-grid-video-renderer[data-live-premiere="true"],
-html[hide_live_premiere="true"] ytd-video-renderer[data-live-premiere="true"] {
+/* ===== 2b. LIVE STREAM / PREMIERE HIDING ===== */
+/* content.js marks feed cards with data-lym-live-kind="live" | "premiere" using thumbnail
+   badges, scheduling metadata and reminder buttons (2026-12 lockup DOM: .ytBadgeShapeText).
+   Structural live badges are hidden by CSS immediately, before JS has classified the card;
+   badges inside channel avatars (live ring) are ignored, matching content.js, and a card
+   JS classified as a premiere is exempt so the two settings stay independent. */
+html[hide_live="true"] ytd-rich-item-renderer:has(.ytBadgeShapeThumbnailLive:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-rich-item-renderer:has([overlay-style="LIVE"]:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-video-renderer:has(.ytBadgeShapeThumbnailLive:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-video-renderer:has([overlay-style="LIVE"]:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-grid-video-renderer:has(.ytBadgeShapeThumbnailLive:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-grid-video-renderer:has([overlay-style="LIVE"]:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-compact-video-renderer:has(.ytBadgeShapeThumbnailLive:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-compact-video-renderer:has([overlay-style="LIVE"]:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] yt-lockup-view-model:has(.ytBadgeShapeThumbnailLive:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] yt-lockup-view-model:has([overlay-style="LIVE"]:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-video-renderer:has(.ytBadgeShapeLive:not(#avatar *, #avatar-link *, yt-decorated-avatar-view-model *, yt-avatar-shape *, ytd-channel-name *)):not([data-lym-live-kind="premiere"]),
+html[hide_live="true"] ytd-rich-item-renderer[data-lym-live-kind="live"],
+html[hide_live="true"] ytd-video-renderer[data-lym-live-kind="live"],
+html[hide_live="true"] ytd-grid-video-renderer[data-lym-live-kind="live"],
+html[hide_live="true"] ytd-compact-video-renderer[data-lym-live-kind="live"],
+html[hide_live="true"] yt-lockup-view-model[data-lym-live-kind="live"] {
+    display: none !important;
+}
+
+html[hide_premieres="true"] ytd-rich-item-renderer[data-lym-live-kind="premiere"],
+html[hide_premieres="true"] ytd-video-renderer[data-lym-live-kind="premiere"],
+html[hide_premieres="true"] ytd-grid-video-renderer[data-lym-live-kind="premiere"],
+html[hide_premieres="true"] ytd-compact-video-renderer[data-lym-live-kind="premiere"],
+html[hide_premieres="true"] yt-lockup-view-model[data-lym-live-kind="premiere"] {
     display: none !important;
 }
 
@@ -261,27 +267,6 @@ html[hide_likes="true"] like-button-view-model .yt-spec-button-shape-next__butto
 html[hide_likes="true"] like-button-view-model .ytSpecButtonShapeNextButtonTextContent,
 html[hide_likes="true"] segmented-like-dislike-button-view-model .yt-spec-button-shape-next__button-text-content,
 html[hide_likes="true"] segmented-like-dislike-button-view-model .ytSpecButtonShapeNextButtonTextContent {
-    display: none !important;
-}
-
-
-/* ===== 4.2. HIDE HYPE / THANKS BUTTON ===== */
-/* CSS catches aria/label-based variants; content.js also hides late-rendered text variants. */
-html[hide_hype_button="true"] ytd-watch-metadata #actions ytd-button-renderer:has(button[aria-label*="thanks" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions ytd-button-renderer:has(a[aria-label*="thanks" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions ytd-button-renderer:has(button[aria-label*="hype" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions ytd-button-renderer:has(a[aria-label*="hype" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions ytd-button-renderer:has(button[aria-label*="teşekkür" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions ytd-button-renderer:has(a[aria-label*="teşekkür" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions yt-button-view-model:has(button[aria-label*="thanks" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions yt-button-view-model:has(a[aria-label*="thanks" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions yt-button-view-model:has(button[aria-label*="hype" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions yt-button-view-model:has(a[aria-label*="hype" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions yt-button-view-model:has(button[aria-label*="teşekkür" i]),
-html[hide_hype_button="true"] ytd-watch-metadata #actions yt-button-view-model:has(a[aria-label*="teşekkür" i]),
-html[hide_hype_button="true"] #top-level-buttons-computed ytd-button-renderer:has(yt-formatted-string[title*="thanks" i]),
-html[hide_hype_button="true"] #top-level-buttons-computed ytd-button-renderer:has(yt-formatted-string[title*="hype" i]),
-html[hide_hype_button="true"] #top-level-buttons-computed ytd-button-renderer:has(yt-formatted-string[title*="teşekkür" i]) {
     display: none !important;
 }
 
@@ -604,6 +589,7 @@ html[blur_thumbnails="true"] yt-thumbnail-view-model:hover {
 /* ===== 16. DISABLE THUMBNAIL HOVER PLAYBACK ===== */
 /* CSS hides preview renderers; content.js also pauses preview videos after lazy render. */
 html[disable_thumbnail_playback="true"] ytd-video-preview,
+html[disable_thumbnail_playback="true"] animated-thumbnail-overlay-view-model,
 html[disable_thumbnail_playback="true"] inline-preview-player,
 html[disable_thumbnail_playback="true"] ytd-thumbnail ytd-video-preview,
 html[disable_thumbnail_playback="true"] yt-thumbnail-view-model inline-preview-player,

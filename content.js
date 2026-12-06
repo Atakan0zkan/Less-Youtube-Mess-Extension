@@ -58,8 +58,9 @@ function matchesAny(el, selectors) {
     return toSelectorList(selectors).some(selector => el.matches(selector));
 }
 
-function getSubscriptionItems(root = document) {
-    const candidates = queryAll(root, SELECTORS.SUBSCRIPTION_ITEM);
+// Returns matching elements that are not nested inside another match.
+function getTopLevelItems(root, selectors) {
+    const candidates = queryAll(root, selectors);
     const candidateSet = new Set(candidates);
 
     return candidates.filter(item => {
@@ -68,6 +69,10 @@ function getSubscriptionItems(root = document) {
         }
         return true;
     });
+}
+
+function getSubscriptionItems(root = document) {
+    return getTopLevelItems(root, SELECTORS.SUBSCRIPTION_ITEM);
 }
 
 function getCanonicalWatchUrl(href) {
@@ -171,7 +176,7 @@ if (isExtensionValid()) {
             extensionEnabled = normalizeExtensionEnabled(res?.extension_enabled);
 
             // Now load sync settings and apply
-            chrome.storage.sync.get(DEFAULTS, (settings) => {
+            chrome.storage.sync.get(SETTINGS_STORAGE_KEYS, (settings) => {
                 if (!isExtensionValid()) return;
                 if (chrome.runtime.lastError) {
                     console.warn('[Less YouTube Mess]', chrome.runtime.lastError.message);
@@ -252,7 +257,52 @@ function debounce(fn, ms) {
 }
 
 // --- Live / Premiere Marking ---
-// Marks items with data-live-premiere attribute; CSS handles the actual hiding.
+// Marks feed cards with data-lym-live-kind="live" or "premiere"; CSS hides them per setting.
+// Only thumbnail badges, scheduling metadata and reminder buttons are read, so a title
+// or channel name containing "live" never hides a normal upload.
+const LIVE_KIND_ATTR = 'data-lym-live-kind';
+const LIVE_CHECKED_ATTR = 'data-live-checked';
+const LIVE_IGNORED_SELECTOR = SELECTORS.LIVE_IGNORED_ANCESTORS.join(', ');
+
+function getLiveCandidateItems(root = document) {
+    return getTopLevelItems(root, SELECTORS.LIVE_ITEM);
+}
+
+function isOutsideAvatar(el) {
+    return !el.closest || !el.closest(LIVE_IGNORED_SELECTOR);
+}
+
+function matchesLocalized(pattern, text) {
+    // RegExp /i alone does not handle Turkish dotted/dotless I case folding.
+    return pattern.test(text) || pattern.test(text.toLocaleLowerCase('tr'));
+}
+
+// Returns 'live', 'premiere' or null, plus whether the card had rendered enough to cache.
+function classifyLiveItem(item) {
+    const badgeTexts = queryAll(item, SELECTORS.LIVE_BADGE_TEXT)
+        .filter(isOutsideAvatar)
+        .map(el => (el.textContent || '').trim())
+        .filter(Boolean);
+    const metadata = queryOne(item, SELECTORS.CONTENT_METADATA);
+    const metadataText = metadata ? (metadata.textContent || '') : '';
+    const hasLiveStructure = queryAll(item, SELECTORS.LIVE_STRUCTURAL).some(isOutsideAvatar);
+    const hasReminder = Array.from(item.querySelectorAll('button, yt-button-shape'))
+        .some(btn => LIVE_PREMIERE_PATTERNS.reminderButton.test(`${btn.textContent || ''} ${btn.getAttribute?.('aria-label') || ''}`));
+    // Metadata renders before lazy thumbnail badges, so only a badge makes the card cacheable.
+    const ready = badgeTexts.length > 0 || hasLiveStructure;
+
+    const isPremiere = badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.premiereBadge, text)) ||
+        LIVE_PREMIERE_PATTERNS.premiereScheduledText.test(metadataText);
+    if (isPremiere) return { kind: 'premiere', ready };
+
+    const isLive = hasLiveStructure ||
+        badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.liveBadge, text) ||
+            matchesLocalized(LIVE_PREMIERE_PATTERNS.upcomingBadge, text)) ||
+        LIVE_PREMIERE_PATTERNS.scheduledText.test(metadataText) ||
+        hasReminder;
+    return { kind: isLive ? 'live' : null, ready };
+}
+
 function markLiveAndPremieres(items) {
     items.forEach(item => {
         const titleLink = queryOne(item, SELECTORS.TITLE_LINK);
@@ -261,58 +311,19 @@ function markLiveAndPremieres(items) {
         const videoId = getCanonicalWatchUrl(titleLink.href);
         if (!videoId) return;
 
-        if (item.getAttribute('data-live-checked') === videoId) return;
+        if (item.getAttribute(LIVE_CHECKED_ATTR) === videoId) return;
 
-        item.setAttribute('data-live-checked', videoId);
-        item.removeAttribute('data-live-premiere'); // Reset in case of recycle
-
-        let isLive = false;
-
-        // Overlay style
-        if (item.querySelector('[overlay-style="LIVE"]') ||
-            item.querySelector('[overlay-style="UPCOMING"]')) {
-            isLive = true;
+        const { kind, ready } = classifyLiveItem(item);
+        if (kind) {
+            item.setAttribute(LIVE_KIND_ATTR, kind);
+        } else {
+            item.removeAttribute(LIVE_KIND_ATTR); // Reset in case of recycle
         }
-
-        // Button text (supports multiple locales)
-        if (!isLive) {
-            const buttons = item.querySelectorAll('button, yt-button-shape');
-            for (const btn of buttons) {
-                const text = (btn.textContent || '');
-                if (LIVE_PREMIERE_PATTERNS.reminderButton.test(text)) {
-                    isLive = true;
-                    break;
-                }
-            }
-        }
-
-        // Badge text (supports multiple locales)
-        if (!isLive) {
-            const badges = item.querySelectorAll('.badge-shape-wiz__text, .yt-core-attributed-string');
-            for (const badge of badges) {
-                const text = (badge.textContent || '');
-                // RegExp /i alone does not handle Turkish I case folding.
-                if (LIVE_PREMIERE_PATTERNS.badgeText.test(text) ||
-                    LIVE_PREMIERE_PATTERNS.badgeText.test(text.toLocaleLowerCase('tr'))) {
-                    isLive = true;
-                    break;
-                }
-            }
-        }
-
-        // Scheduled (supports multiple locales)
-        if (!isLive) {
-            const metadata = item.querySelector('yt-content-metadata-view-model, #metadata');
-            if (metadata) {
-                const text = (metadata.textContent || '');
-                if (LIVE_PREMIERE_PATTERNS.scheduledText.test(text)) {
-                    isLive = true;
-                }
-            }
-        }
-
-        if (isLive) {
-            item.setAttribute('data-live-premiere', 'true');
+        // Cards render badges lazily; cache only once something classifiable exists.
+        if (ready || kind) {
+            item.setAttribute(LIVE_CHECKED_ATTR, videoId);
+        } else {
+            item.removeAttribute(LIVE_CHECKED_ATTR);
         }
     });
 }
@@ -471,8 +482,8 @@ function runFeatures() {
             return items;
         };
 
-        if (cachedSettings.hide_live_premiere && isSubscriptions) {
-            markLiveAndPremieres(getItems());
+        if (cachedSettings.hide_live || cachedSettings.hide_premieres) {
+            markLiveAndPremieres(getLiveCandidateItems());
         }
 
         if (cachedSettings.list_view) {
@@ -495,7 +506,6 @@ function runFeatures() {
 
         forceLikesVisibility();
         hideCreateButtonSupplement();
-        hideHypeButton();
         scheduleOriginalAudioTrackSelection();
         disableThumbnailPlayback();
         dismissPremiumPopups();

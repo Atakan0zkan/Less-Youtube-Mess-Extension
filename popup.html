@@ -215,17 +215,6 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <span class="setting-label" data-i18n="labelHypeButton">Hype / Thanks Button</span>
-            <span class="setting-desc" data-i18n="descHypeButton">Hide the Hype or Thanks support button under videos</span>
-          </div>
-          <label class="toggle-switch" data-i18n-aria="descHypeButton" aria-label="Hide the Hype or Thanks support button under videos">
-            <input type="checkbox" id="hide_hype_button" role="switch" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-item">
-          <div class="setting-info">
             <span class="setting-label" data-i18n="labelEndScreen">End Screen Suggestions</span>
             <span class="setting-desc" data-i18n="descEndScreen">Hide end-of-video overlay cards</span>
           </div>
@@ -278,11 +267,22 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <span class="setting-label" data-i18n="labelPremieres">Premieres</span>
-            <span class="setting-desc" data-i18n="descPremieres">Hide upcoming/live streams</span>
+            <span class="setting-label" data-i18n="labelLiveStreams">Live Streams</span>
+            <span class="setting-desc" data-i18n="descLiveStreams">Hide ongoing and scheduled live streams</span>
           </div>
-          <label class="toggle-switch" data-i18n-aria="descPremieres" aria-label="Hide upcoming/live streams">
-            <input type="checkbox" id="hide_live_premiere" role="switch" />
+          <label class="toggle-switch" data-i18n-aria="descLiveStreams" aria-label="Hide ongoing and scheduled live streams">
+            <input type="checkbox" id="hide_live" role="switch" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <span class="setting-label" data-i18n="labelPremieres">Premieres</span>
+            <span class="setting-desc" data-i18n="descPremieres">Hide upcoming and ongoing premieres</span>
+          </div>
+          <label class="toggle-switch" data-i18n-aria="descPremieres" aria-label="Hide upcoming and ongoing premieres">
+            <input type="checkbox" id="hide_premieres" role="switch" />
             <span class="slider"></span>
           </label>
         </div>

@@ -62,7 +62,7 @@ test('performance: list and live features share one subscription item discovery 
     let scans = 0;
     env.context.getSubscriptionItems = () => { scans++; return []; };
     env.context.selfDiagnose = () => {};
-    env.run('cachedSettings.list_view = true; cachedSettings.hide_live_premiere = true; runFeatures()');
+    env.run('cachedSettings.list_view = true; cachedSettings.hide_live = true; cachedSettings.hide_premieres = true; runFeatures()');
     assert.equal(scans, 1);
 });
 

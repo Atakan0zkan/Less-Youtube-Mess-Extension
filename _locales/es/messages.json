@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Ocultar la cantidad de me gusta en los videos"
   },
-  "labelHypeButton": {
-    "message": "Botón Hype / Gracias"
-  },
-  "descHypeButton": {
-    "message": "Ocultar el botón de apoyo Hype o Gracias que aparece debajo de los videos"
-  },
   "labelEndScreen": {
     "message": "Sugerencias de la pantalla final"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "Ocultar las ventanas emergentes que ofrecen YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "Transmisiones en directo"
+  },
+  "descLiveStreams": {
+    "message": "Ocultar las transmisiones en directo y las programadas"
+  },
   "labelPremieres": {
     "message": "Estrenos"
   },
   "descPremieres": {
-    "message": "Ocultar las transmisiones en directo y las programadas"
+    "message": "Ocultar los estrenos en curso y los programados"
   },
   "labelShorts": {
     "message": "Shorts"

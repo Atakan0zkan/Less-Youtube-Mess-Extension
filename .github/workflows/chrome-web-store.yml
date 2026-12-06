@@ -108,9 +108,11 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          zip_path="dist/less-youtube-mess-v$version.zip"
-          node -e "process.stdout.write(require('./tests/helpers/release-files.cjs').runtimeFiles('.').join('\n'))" \
-            | zip -X -q "$zip_path" -@
+          zip_path="$PWD/dist/less-youtube-mess-v$version.zip"
+          # The store ZIP is built from the minified copy; sources stay readable.
+          node tests/build-package.cjs dist/package
+          (cd dist/package && node -e "process.stdout.write(require('../../tests/helpers/release-files.cjs').runtimeFiles('.').join('\n'))" \
+            | zip -X -q "$zip_path" -@)
           unzip -l "$zip_path"
           echo "version=$version" >>"$GITHUB_OUTPUT"
 

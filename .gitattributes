@@ -1,4 +1,6 @@
 * text=auto eol=lf
+# cmd.exe mis-parses goto labels in LF-only batch files.
+*.bat text eol=crlf
 
 # Keep binary assets untouched.
 *.png binary

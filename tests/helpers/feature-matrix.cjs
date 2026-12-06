@@ -10,7 +10,6 @@ const displayFeatures = [
     ['hide_more_from_youtube', '#guide-more'],
     ['hide_comments', '#comments'],
     ['hide_likes', '#like-text'],
-    ['hide_hype_button', '#hype-btn'],
     ['hide_end_suggestions', '#endscreen'],
     ['hide_autoplay', '#autoplay-toggle'],
     ['hide_premium_popups', '#mealbar'],
@@ -22,7 +21,8 @@ const displayFeatures = [
     ['hide_youtube_logo', '#logo'],
     ['hide_create_button', '#create-btn'],
     ['disable_thumbnail_playback', '#thumb-preview'],
-    ['hide_live_premiere', '#live-item']
+    ['hide_live', '#live-item'],
+    ['hide_premieres', '#premiere-item']
 ];
 const specialScenarios = {
     hide_sidebar: 'transcript click escape and native states preserve the panel, not recommendations',

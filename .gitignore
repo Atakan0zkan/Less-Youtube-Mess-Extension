@@ -26,3 +26,6 @@ playwright-report/
 # (binaries, caches, and browser state such as Login Data / Cookies)
 store_assets/chrome_temp_profile/
 *_temp_profile/
+
+# Minified store package build output
+dist/

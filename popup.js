@@ -22,14 +22,44 @@ function normalizeLocalPrefs(raw = {}) {
   };
 }
 
+// Writes replacement keys seeded from legacy settings, then removes the legacy keys
+// so sync storage keeps only the current settings contract.
+function migrateStoredLegacySettings(stored, normalizedSettings) {
+  const legacyKeys = Object.keys(LEGACY_SETTINGS).filter(key => stored[key] !== undefined);
+  if (legacyKeys.length === 0) return;
+
+  const replacements = {};
+  for (const legacyKey of legacyKeys) {
+    for (const key of LEGACY_SETTINGS[legacyKey]) {
+      if (stored[key] === undefined) replacements[key] = normalizedSettings[key];
+    }
+  }
+
+  const removeLegacy = () => {
+    if (chrome.runtime.lastError) {
+      console.warn('[Less YouTube Mess]', chrome.runtime.lastError.message);
+      return;
+    }
+    chrome.storage.sync.remove(legacyKeys);
+  };
+
+  if (Object.keys(replacements).length > 0) {
+    chrome.storage.sync.set(replacements, removeLegacy);
+  } else {
+    removeLegacy();
+  }
+}
+
 function loadSettings() {
-  chrome.storage.sync.get(DEFAULTS, (settings) => {
+  chrome.storage.sync.get(SETTINGS_STORAGE_KEYS, (settings) => {
     if (chrome.runtime.lastError) {
       console.warn('[Less YouTube Mess]', chrome.runtime.lastError.message);
       return;
     }
 
-    const normalizedSettings = normalizeSettings(settings);
+    const stored = settings || {};
+    const normalizedSettings = normalizeSettings(stored);
+    migrateStoredLegacySettings(stored, normalizedSettings);
     if (!normalizedSettings.list_view && normalizedSettings.compact_list_view) {
       normalizedSettings.compact_list_view = false;
       saveSetting('compact_list_view', false);

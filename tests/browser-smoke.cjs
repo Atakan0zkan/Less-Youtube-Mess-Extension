@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
-const { runtimeEntries } = require('./helpers/release-files.cjs');
+const { buildPackage } = require('./helpers/minify.cjs');
 const { displayFeatures } = require('./helpers/feature-matrix.cjs');
 const { writeBudget } = require('./helpers/write-budget.cjs');
 const { replyToFixture } = require('./helpers/fixture-request.cjs');
@@ -25,10 +25,8 @@ const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'lym-smoke-'));
 assert.ok(!temporary.includes(' '), 'Use a TEMP path without spaces');
 const extension = path.join(temporary, 'extension');
 const profile = path.join(temporary, 'profile');
-fs.mkdirSync(extension);
-for (const file of runtimeEntries) {
-    fs.cpSync(path.join(root, file), path.join(extension, file), { recursive: true });
-}
+// Browser checks load the minified store package, so the shipped files are what gets tested.
+buildPackage(root, extension);
 
 class CDP {
     constructor(url) {
@@ -132,7 +130,6 @@ ytd-browse,ytd-rich-grid-renderer,#contents,ytd-rich-item-renderer,yt-lockup-vie
 <div class="ytp-autonav-toggle-button-container" id="autoplay-toggle">Autoplay</div>
 <ytd-watch-metadata><div id="actions">
 <div id="segmented-like-button"><button id="like-button" aria-label="Like"><span class="yt-core-attributed-string" id="like-text">12K</span></button></div>
-<ytd-button-renderer id="hype-btn"><button aria-label="Hype">Hype</button></ytd-button-renderer>
 </div></ytd-watch-metadata>
 <ytd-mealbar-promo-renderer id="mealbar">Premium promo</ytd-mealbar-promo-renderer>
 <ytd-thumbnail id="blur-thumb"><img src="about:blank"></ytd-thumbnail>
@@ -145,6 +142,7 @@ ytd-browse,ytd-rich-grid-renderer,#contents,ytd-rich-item-renderer,yt-lockup-vie
 <ytd-browse page-subtype="subscriptions"><ytd-rich-grid-renderer><div id="contents">
 <ytd-rich-item-renderer id="list-item"><yt-lockup-view-model><div id="list-row"><a href="/watch?v=bad" id="list-link"><yt-thumbnail-view-model><img id="list-img" src="about:blank"></yt-thumbnail-view-model></a><yt-content-metadata-view-model>Meta</yt-content-metadata-view-model></div></yt-lockup-view-model></ytd-rich-item-renderer>
 <ytd-rich-item-renderer id="live-item"><div overlay-style="LIVE">LIVE</div><a href="/watch?v=bad2">Live video</a></ytd-rich-item-renderer>
+<ytd-rich-item-renderer id="premiere-item"><span class="ytBadgeShapeText">PREMIERE</span><a id="video-title-link" href="/watch?v=PREMIERE001">Premiere video</a></ytd-rich-item-renderer>
 </div></ytd-rich-grid-renderer></ytd-browse>
 <tp-yt-paper-dialog id="premium" opened><yt-upsell-dialog-renderer>Premium</yt-upsell-dialog-renderer></tp-yt-paper-dialog>
 <tp-yt-iron-overlay-backdrop opened></tp-yt-iron-overlay-backdrop>
@@ -247,7 +245,6 @@ async function main() {
         const cleanupSelectors = {
             hide_likes: '[data-lym-likes-applied]',
             hide_create_button: '[data-lym-control-hidden="create"]',
-            hide_hype_button: '[data-lym-control-hidden="hype"]',
             hide_premium_popups: '[data-lym-premium-hidden],[data-lym-premium-backdrop-hidden],[data-lym-premium-promo-hidden]',
             disable_thumbnail_playback: '[data-lym-thumbnail-playback-disabled]',
             hide_sidebar: 'html[data-lym-transcript-active]'
@@ -332,11 +329,11 @@ async function main() {
     await settings({
         hide_left_nav: false, hide_subscriptions_section: false, hide_you_section: false,
         hide_explore: false, hide_more_from_youtube: false, hide_comments: false,
-        hide_likes: false, hide_hype_button: false, hide_end_suggestions: false,
+        hide_likes: false, hide_end_suggestions: false,
         hide_autoplay: false, hide_premium_popups: false, hide_shorts: false,
         hide_search_suggestions: false, hide_voice_search: false, hide_notif_bell: false,
         hide_youtube_logo: false, hide_create_button: false, blur_thumbnails: false,
-        disable_thumbnail_playback: false, hide_live_premiere: false,
+        disable_thumbnail_playback: false, hide_live: false, hide_premieres: false,
     });
     for (const [, selector] of matrix) {
         assert.notEqual(await display(selector), 'none', `${selector} restored`);

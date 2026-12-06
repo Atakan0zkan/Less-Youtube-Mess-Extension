@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Verberg het aantal likes bij video's"
   },
-  "labelHypeButton": {
-    "message": "Hype-/Bedankt-knop"
-  },
-  "descHypeButton": {
-    "message": "Verberg de steunknop Hype of Bedankt onder video's"
-  },
   "labelEndScreen": {
     "message": "Eindschermsuggesties"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "Verberg pop-ups voor YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "Livestreams"
+  },
+  "descLiveStreams": {
+    "message": "Verberg geplande en lopende livestreams"
+  },
   "labelPremieres": {
     "message": "Premières"
   },
   "descPremieres": {
-    "message": "Verberg geplande en lopende livestreams"
+    "message": "Verberg geplande en lopende premières"
   },
   "labelShorts": {
     "message": "Shorts"

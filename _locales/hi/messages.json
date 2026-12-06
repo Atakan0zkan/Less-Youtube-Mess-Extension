@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "वीडियो पर लाइक की संख्या छिपाएं"
   },
-  "labelHypeButton": {
-    "message": "Hype / धन्यवाद बटन"
-  },
-  "descHypeButton": {
-    "message": "वीडियो के नीचे क्रिएटर को सहयोग देने वाले Hype या धन्यवाद बटन छिपाएं"
-  },
   "labelEndScreen": {
     "message": "वीडियो के अंत में सुझाव"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premium के प्रचार पॉपअप छिपाएं"
   },
+  "labelLiveStreams": {
+    "message": "लाइव स्ट्रीम"
+  },
+  "descLiveStreams": {
+    "message": "आने वाली और चल रही लाइव स्ट्रीम छिपाएं"
+  },
   "labelPremieres": {
     "message": "प्रीमियर"
   },
   "descPremieres": {
-    "message": "आने वाली और चल रही लाइव स्ट्रीम छिपाएं"
+    "message": "आने वाले और चल रहे प्रीमियर छिपाएं"
   },
   "labelShorts": {
     "message": "Shorts"

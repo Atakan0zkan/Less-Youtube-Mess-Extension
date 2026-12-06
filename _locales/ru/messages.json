@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Скрыть счётчики лайков у видео"
   },
-  "labelHypeButton": {
-    "message": "Кнопка Hype / Спасибо"
-  },
-  "descHypeButton": {
-    "message": "Скрыть кнопку поддержки Hype или Спасибо под видео"
-  },
   "labelEndScreen": {
     "message": "Конечные подсказки"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "Скрыть всплывающие предложения YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "Прямые эфиры"
+  },
+  "descLiveStreams": {
+    "message": "Скрыть текущие и запланированные прямые эфиры"
+  },
   "labelPremieres": {
     "message": "Премьеры"
   },
   "descPremieres": {
-    "message": "Скрыть текущие и запланированные прямые эфиры"
+    "message": "Скрыть текущие и запланированные премьеры"
   },
   "labelShorts": {
     "message": "Shorts"

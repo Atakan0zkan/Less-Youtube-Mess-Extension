@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Videolardaki beğeni sayılarını gizle"
   },
-  "labelHypeButton": {
-    "message": "Hype / Teşekkürler düğmesi"
-  },
-  "descHypeButton": {
-    "message": "Videoların altındaki Hype veya Teşekkürler destek butonunu gizle"
-  },
   "labelEndScreen": {
     "message": "Video sonu önerileri"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premium tanıtımlarını gizle"
   },
+  "labelLiveStreams": {
+    "message": "Canlı yayınlar"
+  },
+  "descLiveStreams": {
+    "message": "Planlanmış ve devam eden canlı yayınları gizle"
+  },
   "labelPremieres": {
     "message": "İlk gösterimler"
   },
   "descPremieres": {
-    "message": "Planlanmış ve devam eden canlı yayınları gizle"
+    "message": "Planlanmış ve devam eden ilk gösterimleri gizle"
   },
   "labelShorts": {
     "message": "Shorts"

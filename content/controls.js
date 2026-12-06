@@ -174,19 +174,9 @@ const CREATE_CONTROL_SELECTORS = [
     'ytd-masthead #end button-view-model'
 ];
 
-const HYPE_CONTROL_SELECTORS = [
-    'ytd-watch-metadata #actions ytd-button-renderer',
-    'ytd-watch-metadata #actions yt-button-view-model',
-    'ytd-watch-metadata #actions button-view-model',
-    'ytd-watch-metadata #actions button',
-    'ytd-watch-metadata #actions a',
-    '#top-level-buttons-computed ytd-button-renderer',
-    '#top-level-buttons-computed yt-button-view-model',
-    '#top-level-buttons-computed button-view-model'
-];
-
 const THUMBNAIL_PREVIEW_CONTAINER_SELECTORS = [
     'ytd-video-preview',
+    'animated-thumbnail-overlay-view-model',
     'inline-preview-player',
     'ytd-thumbnail ytd-video-preview',
     'yt-thumbnail-view-model inline-preview-player',
@@ -201,7 +191,6 @@ const THUMBNAIL_PREVIEW_VIDEO_SELECTORS = [
 ];
 
 const CREATE_TEXT_RE = /(\+?\s*create|oluştur|créer|erstellen|crear|criar|crea|maken|maak|utwórz|создать|створити|buat|cipta|tạo|สร้าง|إنشاء|ایجاد|बनाएं|作成|만들기|创建|建立|তৈরি)/i;
-const HYPE_TEXT_RE = /(hype|super thanks|thanks|teşekkür|teşekkürler|alkış|applaud)/i;
 
 let _lastOriginalAudioRequestUrl = null;
 let _originalAudioTrackTimers = [];
@@ -252,15 +241,6 @@ function hideCreateButtonSupplement() {
         CREATE_CONTROL_SELECTORS,
         'create',
         el => controlHasCreateTarget(el) || CREATE_TEXT_RE.test(getControlText(el))
-    );
-}
-
-function hideHypeButton() {
-    hideMatchedControls(
-        cachedSettings.hide_hype_button,
-        HYPE_CONTROL_SELECTORS,
-        'hype',
-        el => HYPE_TEXT_RE.test(getControlText(el))
     );
 }
 
@@ -439,7 +419,6 @@ function clearRuntimeStyles() {
         el.removeAttribute('data-lym-likes-applied');
     });
     clearHiddenControls('create');
-    clearHiddenControls('hype');
     clearThumbnailPlaybackMarkers();
     clearPremiumPopupMarkers();
     clearTranscriptSidebarOverride();

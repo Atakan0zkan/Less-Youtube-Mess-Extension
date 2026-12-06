@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "隱藏影片的按讚數"
   },
-  "labelHypeButton": {
-    "message": "Hype / 感謝按鈕"
-  },
-  "descHypeButton": {
-    "message": "隱藏影片下方用來支持創作者的 Hype 或感謝按鈕"
-  },
   "labelEndScreen": {
     "message": "片尾推薦"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "隱藏 YouTube Premium 的推廣彈窗"
   },
+  "labelLiveStreams": {
+    "message": "直播"
+  },
+  "descLiveStreams": {
+    "message": "隱藏即將開始及正在進行的直播"
+  },
   "labelPremieres": {
     "message": "首播"
   },
   "descPremieres": {
-    "message": "隱藏即將開始及正在進行的直播"
+    "message": "隱藏即將開始及正在進行的首播"
   },
   "labelShorts": {
     "message": "Shorts"
