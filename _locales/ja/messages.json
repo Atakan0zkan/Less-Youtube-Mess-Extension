@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "動画の高評価数を非表示"
   },
-  "labelHypeButton": {
-    "message": "Hype / Thanks ボタン"
-  },
-  "descHypeButton": {
-    "message": "動画の下にあるHypeやThanksの応援ボタンを非表示"
-  },
   "labelEndScreen": {
     "message": "終了画面のおすすめ"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premiumのプロモーションを非表示"
   },
+  "labelLiveStreams": {
+    "message": "ライブ配信"
+  },
+  "descLiveStreams": {
+    "message": "配信予定または配信中のライブ動画を非表示"
+  },
   "labelPremieres": {
     "message": "プレミア公開"
   },
   "descPremieres": {
-    "message": "配信予定または配信中のライブ動画を非表示"
+    "message": "公開予定または公開中のプレミア公開を非表示"
   },
   "labelShorts": {
     "message": "ショート動画"

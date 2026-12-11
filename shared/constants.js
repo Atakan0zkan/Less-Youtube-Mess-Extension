@@ -14,7 +14,8 @@ self.SETTINGS_KEYS = [
     'hide_left_nav',
     'list_view',
     'compact_list_view',
-    'hide_live_premiere',
+    'hide_live',
+    'hide_premieres',
     'hide_shorts',
     'hide_sidebar',
     'hide_comments',
@@ -25,7 +26,6 @@ self.SETTINGS_KEYS = [
     'hide_youtube_logo',
     'default_subscriptions',
     'hide_likes',
-    'hide_hype_button',
     'hide_autoplay',
     'disable_auto_dubbing',
     'hide_explore',
@@ -42,7 +42,8 @@ self.DEFAULTS = {
     hide_left_nav: false,
     list_view: false,
     compact_list_view: false,
-    hide_live_premiere: false,
+    hide_live: false,
+    hide_premieres: false,
     hide_shorts: false,
     hide_sidebar: false,
     hide_comments: false,
@@ -53,7 +54,6 @@ self.DEFAULTS = {
     hide_youtube_logo: false,
     default_subscriptions: false,
     hide_likes: false,
-    hide_hype_button: false,
     hide_autoplay: false,
     disable_auto_dubbing: false,
     hide_explore: false,
@@ -85,7 +85,8 @@ self.SELECTORS = {
         'yt-lockup-metadata-view-model h3 > a[href*="/watch"]',
         'a#video-title-link[href*="/watch"]',
         'a[href^="/watch"][id="video-title-link"]',
-        'a.ytLockupMetadataViewModelTitle[href*="/watch"]'
+        'a.ytLockupMetadataViewModelTitle[href*="/watch"]',
+        'a#video-title[href*="/watch"]'
     ],
     LOCKUP: [
         'yt-lockup-view-model',
@@ -100,15 +101,56 @@ self.SELECTORS = {
         'yt-content-metadata-view-model',
         '#metadata'
     ],
+    // Feed cards that can be a live stream or premiere (home, subscriptions, search, watch).
+    LIVE_ITEM: [
+        'ytd-rich-item-renderer',
+        'ytd-video-renderer',
+        'ytd-grid-video-renderer',
+        'ytd-compact-video-renderer',
+        'yt-lockup-view-model'
+    ],
+    // Thumbnail badge text nodes (2026-12 lockups use .ytBadgeShapeText).
+    LIVE_BADGE_TEXT: [
+        '.ytBadgeShapeText',
+        '.yt-badge-shape__text',
+        '.badge-shape-wiz__text',
+        '[overlay-style] .yt-core-attributed-string',
+        'ytd-thumbnail-overlay-time-status-renderer',
+        'ytd-badge-supported-renderer badge-shape'
+    ],
+    LIVE_STRUCTURAL: [
+        '.ytBadgeShapeThumbnailLive',
+        '.ytBadgeShapeLive',
+        '[overlay-style="LIVE"]'
+    ],
+    // A channel avatar shows a live ring while the channel streams; it says nothing about the card.
+    LIVE_IGNORED_ANCESTORS: [
+        'yt-decorated-avatar-view-model',
+        'yt-avatar-shape',
+        '#avatar',
+        '#avatar-link',
+        'ytd-channel-name'
+    ],
 };
 
-// Locale/text fallbacks for live and premiere detection.
-// Structural signals in content.js must run before these regexes because YouTube
-// can change localized badge wording without changing the underlying component.
+// Settings replaced in 1.8.7. Their stored values seed the new keys once, then
+// the popup removes them from sync storage. A removed feature maps to [].
+self.LEGACY_SETTINGS = {
+    hide_live_premiere: ['hide_live', 'hide_premieres'],
+    hide_hype_button: []
+};
+self.SETTINGS_STORAGE_KEYS = [...self.SETTINGS_KEYS, ...Object.keys(self.LEGACY_SETTINGS)];
+
+// Live and premiere detection. Structural badge classes run first in content.js;
+// these locale fallbacks are matched only against thumbnail badges, scheduling
+// metadata and reminder buttons, never against titles or channel names.
 self.LIVE_PREMIERE_PATTERNS = {
     reminderButton: /(remind me|notify me|bana hatırlat|recuérdame|rappelle-moi|erinnere mich|ricordami|リマインダー|알림 설정|मुझे याद दिलाएं)/i,
-    badgeText: /(yakında|canlı|live|premiere|upcoming|ilk gösterim|i̇lk gösterim|estreno|première|premieren|anteprima|프리미어|プレミア公開|próximamente|em breve|estreia|ao vivo|bald|prossimamente|прямой эфир|в эфире|премьера|скоро|siaran langsung|tayang perdana|مباشر|بث مباشر|العرض الأول|قريبًا|直播|首播|即将开始|即將開始|na żywo|wkrótce|trực tiếp|công chiếu|sắp diễn ra|สด|พรีเมียร์|เร็วๆ นี้|binnenkort|наживо|прем'єра|незабаром|زنده|پخش زنده|نمایش برتر|به‌زودی|লাইভ|প্রিমিয়ার|শীঘ্রই|langsung|tayangan perdana|akan datang)/i,
-    scheduledText: /(planlandı|scheduled for|programado|programmé|geplant|programmato|予定|예정|निर्धारित)/i
+    premiereBadge: /(premiere|première|premieren|premiering|ilk gösterim|i̇lk gösterim|estreno|estreia|anteprima|prima visione|premiera|프리미어|プレミア公開|премьера|прем'єра|прем’єра|tayang perdana|tayangan perdana|العرض الأول|首播|công chiếu|พรีเมียร์|نمایش برتر|প্রিমিয়ার)/i,
+    liveBadge: /(live|canlı|en vivo|en directo|ao vivo|en direct|in diretta|na żywo|прямой эфир|в эфире|наживо|ライブ|라이브|लाइव|siaran langsung|langsung|مباشر|بث مباشر|直播|trực tiếp|สด|زنده|پخش زنده|লাইভ)/i,
+    upcomingBadge: /(upcoming|yakında|próximamente|em breve|bald|demnächst|prossimamente|à venir|bientôt|скоро|незабаром|قريبًا|即将开始|即將開始|wkrótce|sắp diễn ra|เร็วๆ นี้|binnenkort|به‌زودی|শীঘ্রই|akan datang|segera)/i,
+    scheduledText: /(planlandı|scheduled for|programado|programmé|geplant|programmato|予定|예정|निर्धारित)/i,
+    premiereScheduledText: /(premieres\s|premiere on|estreno el|estreia em|première le|premiere am|prima visione il)/i
 };
 
 const TRUE_SETTING_VALUES = new Set(['true', '1', 'yes', 'on']);
@@ -126,10 +168,22 @@ function coerceBooleanLike(value, fallback) {
     return fallback;
 }
 
+function migrateLegacySettings(raw = {}) {
+    const migrated = { ...raw };
+    for (const [legacyKey, replacements] of Object.entries(LEGACY_SETTINGS)) {
+        if (raw[legacyKey] === undefined) continue;
+        for (const key of replacements) {
+            if (migrated[key] === undefined) migrated[key] = raw[legacyKey];
+        }
+    }
+    return migrated;
+}
+
 function normalizeSettings(raw = {}) {
+    const source = migrateLegacySettings(raw || {});
     const normalized = {};
     for (const key of SETTINGS_KEYS) {
-        normalized[key] = coerceBooleanLike(raw[key], DEFAULTS[key]);
+        normalized[key] = coerceBooleanLike(source[key], DEFAULTS[key]);
     }
     return normalized;
 }

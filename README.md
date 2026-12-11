@@ -8,7 +8,7 @@ Hide distractions and keep the parts of YouTube you enjoy.
 
 ## Make YouTube Yours
 
-- Hide Shorts, Premium popups, and live or premiere videos.
+- Hide Shorts and Premium popups, and hide live streams and premieres separately.
 - Remove recommendations, comments, like counts, and end-screen suggestions.
 - Clean up the header and left navigation.
 - Browse subscriptions in List View, with an optional compact layout.

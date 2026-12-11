@@ -122,7 +122,7 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
     }
 
     await check('late DOM insertions are handled without hiding unrelated controls', async () => {
-        await settings({ hide_premium_popups: true, hide_create_button: true, hide_hype_button: true });
+        await settings({ hide_premium_popups: true, hide_create_button: true });
         await page.evaluate(`(() => {
             const promo = document.createElement('yt-mealbar-promo-view-model');
             promo.id = 'late-promo'; promo.textContent = 'Premium'; document.querySelector('ytd-app').append(promo);
@@ -277,7 +277,13 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
                 item.append(link,badge); document.querySelector('ytd-rich-grid-renderer > #contents').append(item);
             }
         })()`);
-        await settings({ hide_live_premiere: true });
+        await settings({ hide_premieres: true });
+        await until(async () => await display('#premiere') === 'none', 'premiere hidden');
+        assert.notEqual(await display('#live-local'), 'none', 'live stays visible with only premieres hidden');
+        await settings({ hide_premieres: false, hide_live: true });
+        await until(async () => await display('#live-local') === 'none', 'live hidden');
+        await until(async () => await display('#premiere') !== 'none', 'premiere visible with only live hidden');
+        await settings({ hide_live: true, hide_premieres: true });
         for (const selector of ['#premiere', '#live-local']) await until(async () => await display(selector) === 'none', selector);
         assert.notEqual(await display('#regular'), 'none');
         await page.evaluate("document.querySelector('#premiere a').href='/watch?v=ABCDEFGHIJK'; document.querySelector('#premiere span').remove()");
@@ -342,7 +348,7 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
 
     await check('large subscription fixture stays within feature-pass CPU and resource budgets', async () => {
         await navigate('https://www.youtube.com/feed/subscriptions');
-        await settings({ list_view: true, hide_live_premiere: true, hide_likes: true, hide_create_button: true, hide_premium_popups: true });
+        await settings({ list_view: true, hide_live: true, hide_premieres: true, hide_likes: true, hide_create_button: true, hide_premium_popups: true });
         await page.evaluate(`(() => {
             const contents = document.querySelector('ytd-rich-grid-renderer > #contents');
             for(let index=0;index<300;index++) {

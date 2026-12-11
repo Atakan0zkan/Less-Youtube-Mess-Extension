@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Die Anzahl der Likes bei Videos ausblenden"
   },
-  "labelHypeButton": {
-    "message": "Hype-/Danke-Button"
-  },
-  "descHypeButton": {
-    "message": "Den Unterstützungsbutton „Hype“ oder „Danke“ unter Videos ausblenden"
-  },
   "labelEndScreen": {
     "message": "Abspann-Empfehlungen"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "Pop-ups für YouTube Premium ausblenden"
   },
+  "labelLiveStreams": {
+    "message": "Livestreams"
+  },
+  "descLiveStreams": {
+    "message": "Anstehende und laufende Livestreams ausblenden"
+  },
   "labelPremieres": {
     "message": "Premieren"
   },
   "descPremieres": {
-    "message": "Anstehende und laufende Livestreams ausblenden"
+    "message": "Anstehende und laufende Premieren ausblenden"
   },
   "labelShorts": {
     "message": "Shorts"

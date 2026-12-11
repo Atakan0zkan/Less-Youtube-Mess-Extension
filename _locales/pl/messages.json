@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Ukryj liczbę polubień przy filmach"
   },
-  "labelHypeButton": {
-    "message": "Przycisk Hype / Dzięki"
-  },
-  "descHypeButton": {
-    "message": "Ukryj przycisk wsparcia Hype lub Dzięki pod filmami"
-  },
   "labelEndScreen": {
     "message": "Sugestie na końcu filmu"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "Ukryj wyskakujące promocje YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "Transmisje na żywo"
+  },
+  "descLiveStreams": {
+    "message": "Ukryj trwające i zaplanowane transmisje na żywo"
+  },
   "labelPremieres": {
     "message": "Premiery"
   },
   "descPremieres": {
-    "message": "Ukryj trwające i zaplanowane transmisje na żywo"
+    "message": "Ukryj trwające i zaplanowane premiery"
   },
   "labelShorts": {
     "message": "Shorts"

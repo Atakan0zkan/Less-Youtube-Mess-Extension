@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "ซ่อนจำนวนการกดถูกใจบนวิดีโอ"
   },
-  "labelHypeButton": {
-    "message": "ปุ่ม Hype / ขอบคุณ"
-  },
-  "descHypeButton": {
-    "message": "ซ่อนปุ่มสนับสนุน Hype หรือขอบคุณใต้คลิปวิดีโอ"
-  },
   "labelEndScreen": {
     "message": "คำแนะนำท้ายวิดีโอ"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "ซ่อนป๊อปอัปโปรโมต YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "สตรีมสด"
+  },
+  "descLiveStreams": {
+    "message": "ซ่อนสตรีมสดที่กำลังถ่ายทอดหรือกำหนดไว้ล่วงหน้า"
+  },
   "labelPremieres": {
     "message": "พรีเมียร์"
   },
   "descPremieres": {
-    "message": "ซ่อนสตรีมสดที่กำลังถ่ายทอดหรือกำหนดไว้ล่วงหน้า"
+    "message": "ซ่อนพรีเมียร์ที่กำลังฉายหรือกำหนดไว้ล่วงหน้า"
   },
   "labelShorts": {
     "message": "Shorts"

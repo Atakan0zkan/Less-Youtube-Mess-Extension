@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Приховати кількість вподобань на відео"
   },
-  "labelHypeButton": {
-    "message": "Кнопка Hype / Дякую"
-  },
-  "descHypeButton": {
-    "message": "Приховати кнопку підтримки Hype або Дякую під відео"
-  },
   "labelEndScreen": {
     "message": "Рекомендації наприкінці відео"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "Приховати спливаючі пропозиції YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "Прямі ефіри"
+  },
+  "descLiveStreams": {
+    "message": "Приховати поточні й заплановані прямі ефіри"
+  },
   "labelPremieres": {
     "message": "Прем’єри"
   },
   "descPremieres": {
-    "message": "Приховати поточні й заплановані прямі ефіри"
+    "message": "Приховати поточні й заплановані прем’єри"
   },
   "labelShorts": {
     "message": "Shorts"

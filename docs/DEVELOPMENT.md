@@ -49,7 +49,7 @@ The main pattern is:
 - The global `extension_enabled` toggle is stored in `chrome.storage.local` and is normalized when read.
 - The manifest is scoped to `https://www.youtube.com/*` and sets `minimum_chrome_version` to Chrome 105 because the CSS layer depends on `:has()`.
 - YouTube selectors are centralized so DOM updates can usually be fixed in one place. Critical selectors prefer tag, href, structure, and attribute selectors before class-based fallbacks.
-- Subscription feed item discovery goes through `SELECTORS.SUBSCRIPTION_ITEM` and `getSubscriptionItems()` so diagnostics, List View descriptions, and live/premiere marking use the same outer-container model.
+- Subscription feed item discovery goes through `SELECTORS.SUBSCRIPTION_ITEM` and `getSubscriptionItems()` so diagnostics and List View descriptions use the same outer-container model. Live and premiere marking runs on every feed page through `SELECTORS.LIVE_ITEM` and tags cards with `data-lym-live-kind`.
 - Subscriptions list view avoids absolute positioning inside YouTube components because YouTube wrappers often use `contain`, `isolation`, and nested positioning.
 - List View preserves native hover previews and watched/resume red progress bars together. Both were user-confirmed working on 2026-08-18; do not force thumbnail host sizing/display.
 - Video descriptions in list view are fetched lazily with `IntersectionObserver`, session caching, a high queue cap, concurrency limiting, origin validation, `credentials: "omit"`, and `DOMParser`. New description fetches pause while the tab is hidden.

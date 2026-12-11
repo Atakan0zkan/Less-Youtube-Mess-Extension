@@ -245,6 +245,7 @@ function subItem({ href = null, overlay = false, badge = '', button = '', meta =
       return null;
     },
     querySelectorAll: (sel) => {
+      if (sel.includes('overlay-style="LIVE"')) return overlayEl ? [overlayEl] : [];
       if (sel.includes('button')) return buttonEls;
       if (sel.includes('badge-shape') || sel.includes('attributed-string')) return badgeEls;
       return [];
@@ -272,38 +273,73 @@ function controlFake({ text = '', labelled = '', upload = false } = {}) {
   };
 }
 
-test('unit: live/premiere marking — overlay, badge, reminder, recycle, skip', () => {
+test('unit: live/premiere marking — structural, badge, reminder, schedule, recycle, skip', () => {
   const env = environment('content.js');
+  const kind = (name) => env.run(`${name}.getAttribute('data-lym-live-kind')`);
   env.context.item = subItem({ href: '/watch?v=abcdefghijk', overlay: true });
   env.run('markLiveAndPremieres([item])');
-  assert.equal(env.run(`item.getAttribute('data-live-premiere')`), 'true');
+  assert.equal(kind('item'), 'live');
   assert.equal(env.run(`item.getAttribute('data-live-checked')`), 'https://www.youtube.com/watch?v=abcdefghijk');
 
   // Uppercase Turkish I/İ cases also have a dedicated lifecycle regression test.
-  env.context.item2 = subItem({ href: '/watch?v=abcdefghijk', badge: 'Canlı' });
-  env.run('markLiveAndPremieres([item2])');
-  assert.equal(env.run(`item2.getAttribute('data-live-premiere')`), 'true');
+  for (const [badge, expected] of [['Canlı', 'live'], ['Upcoming', 'live'], ['Premiere', 'premiere'], ['İlk gösterim', 'premiere'], ['12:34', null]]) {
+    env.context.badgeItem = subItem({ href: '/watch?v=abcdefghijk', badge });
+    env.run('markLiveAndPremieres([badgeItem])');
+    assert.equal(kind('badgeItem'), expected, badge);
+  }
 
   env.context.item3 = subItem({ href: '/watch?v=abcdefghijk', button: 'Remind me' });
   env.run('markLiveAndPremieres([item3])');
-  assert.equal(env.run(`item3.getAttribute('data-live-premiere')`), 'true');
+  assert.equal(kind('item3'), 'live');
 
-  env.context.item4 = subItem({ href: '/watch?v=abcdefghijk' });
+  env.context.scheduled = subItem({ href: '/watch?v=abcdefghijk', meta: '2 waiting Scheduled for 12/6/26' });
+  env.run('markLiveAndPremieres([scheduled])');
+  assert.equal(kind('scheduled'), 'live');
+
+  env.context.premiereMeta = subItem({ href: '/watch?v=abcdefghijk', meta: 'Premieres 12/6/26, 8:00 PM' });
+  env.run('markLiveAndPremieres([premiereMeta])');
+  assert.equal(kind('premiereMeta'), 'premiere');
+
+  // A premiere badge wins over a structural live badge so the settings stay independent.
+  env.context.premiering = subItem({ href: '/watch?v=abcdefghijk', overlay: true, badge: 'PREMIERING NOW' });
+  env.run('markLiveAndPremieres([premiering])');
+  assert.equal(kind('premiering'), 'premiere');
+
+  // Normal uploads are cached once a thumbnail badge (duration) rendered; metadata alone is
+  // not enough because badges render lazily after it, so those cards are retried later.
+  env.context.metaOnly = subItem({ href: '/watch?v=abcdefghijk', meta: 'Uploaded yesterday' });
+  env.run('markLiveAndPremieres([metaOnly])');
+  assert.equal(kind('metaOnly'), null);
+  assert.equal(env.run(`metaOnly.getAttribute('data-live-checked')`), null);
+  env.context.item4 = subItem({ href: '/watch?v=abcdefghijk', meta: 'Uploaded yesterday', badge: '12:34' });
   env.run('markLiveAndPremieres([item4])');
-  assert.equal(env.run(`item4.getAttribute('data-live-premiere')`), null);
+  assert.equal(kind('item4'), null);
   assert.ok(env.run(`item4.getAttribute('data-live-checked')`));
+  env.context.blank = subItem({ href: '/watch?v=abcdefghijk' });
+  env.run('markLiveAndPremieres([blank])');
+  assert.equal(env.run(`blank.getAttribute('data-live-checked')`), null);
 
   // Recycled card: same item, new video, no live signal -> old mark removed.
-  env.context.item.setAttribute('data-live-premiere', 'true');
   env.run(`item.querySelector = (sel) => sel.includes('/watch') ? { href: '/watch?v=12345678901' } : null`);
   env.run(`item.querySelectorAll = () => []`);
   env.run('markLiveAndPremieres([item])');
-  assert.equal(env.run(`item.getAttribute('data-live-premiere')`), null);
+  assert.equal(kind('item'), null);
 
   // Shorts / malformed hrefs are skipped entirely.
   env.context.item5 = subItem({ href: '/shorts/abcdefghijk', overlay: true });
   env.run('markLiveAndPremieres([item5])');
   assert.equal(env.run(`item5.getAttribute('data-live-checked')`), null);
+});
+
+test('unit: legacy live/premiere and hype settings migrate without overriding new keys', () => {
+  const env = environment('content.js');
+  assert.deepEqual(
+    JSON.parse(env.run(`JSON.stringify((({ hide_live, hide_premieres }) => ({ hide_live, hide_premieres }))(normalizeSettings({ hide_live_premiere: true })))`)),
+    { hide_live: true, hide_premieres: true }
+  );
+  assert.equal(env.run('normalizeSettings({ hide_live_premiere: true, hide_premieres: false }).hide_premieres'), false);
+  assert.equal(env.run(`'hide_hype_button' in normalizeSettings({ hide_hype_button: true })`), false);
+  assert.ok(env.run(`SETTINGS_STORAGE_KEYS.includes('hide_live_premiere')`));
 });
 
 test('unit: like text supplement hides, skips empties, cleans on off', () => {
@@ -325,25 +361,20 @@ test('unit: like text supplement hides, skips empties, cleans on off', () => {
   assert.equal(text.style.getPropertyValue('display'), '');
 });
 
-test('unit: create/hype supplements match targets, ignore others, clean on off', () => {
+test('unit: create supplement matches targets, ignores others, cleans on off', () => {
   const env = environment('content.js');
   const upload = controlFake({ upload: true });
   const named = controlFake({ text: '+Create' });
-  const hype = controlFake({ text: 'Hype' });
   const plain = controlFake({ text: 'Share' });
   env.document.querySelectorAll = (sel) => (
-    String(sel).includes('control-hidden') ? [upload, named, hype].filter((el) => el.getAttribute('data-lym-control-hidden')) : [upload, named, hype, plain]
+    String(sel).includes('control-hidden') ? [upload, named].filter((el) => el.getAttribute('data-lym-control-hidden')) : [upload, named, plain]
   );
   env.run('cachedSettings.hide_create_button = true; hideCreateButtonSupplement()');
   assert.equal(upload.getAttribute('data-lym-control-hidden'), 'create');
   assert.equal(named.getAttribute('data-lym-control-hidden'), 'create');
   assert.equal(plain.getAttribute('data-lym-control-hidden'), null);
-  env.run('cachedSettings.hide_hype_button = true; hideHypeButton()');
-  assert.equal(hype.getAttribute('data-lym-control-hidden'), 'hype');
-  assert.equal(plain.getAttribute('data-lym-control-hidden'), null);
-  env.run('cachedSettings.hide_create_button = false; cachedSettings.hide_hype_button = false; hideCreateButtonSupplement(); hideHypeButton()');
+  env.run('cachedSettings.hide_create_button = false; hideCreateButtonSupplement()');
   assert.equal(upload.getAttribute('data-lym-control-hidden'), null);
-  assert.equal(hype.getAttribute('data-lym-control-hidden'), null);
 });
 
 test('unit: control text regexes cover locales without matching plain actions', () => {
@@ -351,11 +382,7 @@ test('unit: control text regexes cover locales without matching plain actions', 
   for (const label of ['+Create', 'Oluştur', 'Créer', 'Utwórz']) {
     assert.ok(env.run(`CREATE_TEXT_RE.test(${JSON.stringify(label)})`), label);
   }
-  for (const label of ['Hype', 'Thanks', 'Teşekkürler', 'Super Thanks']) {
-    assert.ok(env.run(`HYPE_TEXT_RE.test(${JSON.stringify(label)})`), label);
-  }
   assert.equal(env.run(`CREATE_TEXT_RE.test('Share')`), false);
-  assert.equal(env.run(`HYPE_TEXT_RE.test('Share')`), false);
   const el = controlFake({ labelled: 'Thanks', text: 'ignored' });
   env.context.ctrl = el;
   assert.ok(env.run(`getControlText(ctrl).includes('Thanks')`));

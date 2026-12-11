@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "پنهان کردن تعداد پسندها روی ویدیوها"
   },
-  "labelHypeButton": {
-    "message": "دکمه Hype / تشکر"
-  },
-  "descHypeButton": {
-    "message": "پنهان کردن دکمهٔ حمایت Hype یا تشکر زیر ویدیوها"
-  },
   "labelEndScreen": {
     "message": "پیشنهادهای پایان ویدیو"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "پنهان کردن پنجره‌های تبلیغاتی YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "پخش‌های زنده"
+  },
+  "descLiveStreams": {
+    "message": "پنهان کردن پخش‌های زندهٔ در حال اجرا و برنامه‌ریزی‌شده"
+  },
   "labelPremieres": {
     "message": "نمایش‌های افتتاحیه"
   },
   "descPremieres": {
-    "message": "پنهان کردن پخش‌های زندهٔ در حال اجرا و برنامه‌ریزی‌شده"
+    "message": "پنهان کردن نمایش‌های افتتاحیهٔ در حال اجرا و برنامه‌ریزی‌شده"
   },
   "labelShorts": {
     "message": "Shorts"

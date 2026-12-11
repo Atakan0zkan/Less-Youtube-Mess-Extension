@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "Sembunyikan jumlah suka pada video"
   },
-  "labelHypeButton": {
-    "message": "Butang Hype / Terima Kasih"
-  },
-  "descHypeButton": {
-    "message": "Sembunyikan butang sokongan Hype atau Terima Kasih di bawah video"
-  },
   "labelEndScreen": {
     "message": "Cadangan Akhir Video"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "Sembunyikan pop timbul promosi YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "Strim langsung"
+  },
+  "descLiveStreams": {
+    "message": "Sembunyikan strim langsung yang sedang berlangsung atau dijadualkan"
+  },
   "labelPremieres": {
     "message": "Tayangan perdana"
   },
   "descPremieres": {
-    "message": "Sembunyikan strim langsung yang sedang berlangsung atau dijadualkan"
+    "message": "Sembunyikan tayangan perdana yang sedang berlangsung atau dijadualkan"
   },
   "labelShorts": {
     "message": "Shorts"

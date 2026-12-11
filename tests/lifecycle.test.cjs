@@ -176,12 +176,12 @@ test('lifecycle: autoplay handles blocked localStorage and does not repeatedly e
 
 test('lifecycle: Turkish uppercase live and premiere badges are detected without hiding normal uploads', () => {
     const env = environment();
-    for (const [label, live] of [['CANLI', true], ['Canlı', true], ['İLK GÖSTERİM', true], ['LIVE', true], ['PREMIERE', true], ['HD', false], ['Uploaded yesterday', false]]) {
+    for (const [label, expected] of [['CANLI', 'live'], ['Canlı', 'live'], ['YAKINDA', 'live'], ['İLK GÖSTERİM', 'premiere'], ['LIVE', 'live'], ['PREMIERE', 'premiere'], ['HD', null], ['Uploaded yesterday', null]]) {
         const { item } = descriptionItem();
         item.querySelectorAll = selector => selector.includes('badge-shape') ? [{ textContent: label }] : [];
         env.context.item = item;
         env.run('markLiveAndPremieres([item])');
-        assert.equal(item.getAttribute('data-live-premiere') === 'true', live, label);
+        assert.equal(item.getAttribute('data-lym-live-kind'), expected, label);
     }
 });
 

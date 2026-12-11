@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "ভিডিওর লাইক সংখ্যা লুকান"
   },
-  "labelHypeButton": {
-    "message": "Hype / Thanks বোতাম"
-  },
-  "descHypeButton": {
-    "message": "ভিডিওর নিচে নির্মাতাকে সমর্থন করার Hype বা Thanks বোতাম লুকান"
-  },
   "labelEndScreen": {
     "message": "শেষের সুপারিশ"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premium প্রচারের পপ-আপ লুকান"
   },
+  "labelLiveStreams": {
+    "message": "লাইভ স্ট্রিম"
+  },
+  "descLiveStreams": {
+    "message": "আসন্ন ও চলমান লাইভ স্ট্রিম লুকান"
+  },
   "labelPremieres": {
     "message": "প্রিমিয়ার"
   },
   "descPremieres": {
-    "message": "আসন্ন ও চলমান লাইভ স্ট্রিম লুকান"
+    "message": "আসন্ন ও চলমান প্রিমিয়ার লুকান"
   },
   "labelShorts": {
     "message": "Shorts"

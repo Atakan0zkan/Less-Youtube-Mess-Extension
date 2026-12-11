@@ -128,12 +128,6 @@
   "descLikes": {
     "message": "إخفاء أعداد الإعجابات على الفيديوهات"
   },
-  "labelHypeButton": {
-    "message": "زر Hype / شكرًا"
-  },
-  "descHypeButton": {
-    "message": "إخفاء زر الدعم Hype أو شكرًا أسفل الفيديوهات"
-  },
   "labelEndScreen": {
     "message": "اقتراحات نهاية الفيديو"
   },
@@ -158,11 +152,17 @@
   "descPremiumPopups": {
     "message": "إخفاء نوافذ الترويج لاشتراك YouTube Premium"
   },
+  "labelLiveStreams": {
+    "message": "البث المباشر"
+  },
+  "descLiveStreams": {
+    "message": "إخفاء البث المباشر الحالي والقادم"
+  },
   "labelPremieres": {
     "message": "العروض الأولى"
   },
   "descPremieres": {
-    "message": "إخفاء البث المباشر الحالي والقادم"
+    "message": "إخفاء العروض الأولى الحالية والقادمة"
   },
   "labelShorts": {
     "message": "Shorts"
