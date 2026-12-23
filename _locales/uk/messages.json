@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Відеопрогравач"
   },
+  "groupListView": {
+    "message": "Режим списку"
+  },
   "groupMisc": {
     "message": "Інше"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Приховати спливаючі пропозиції YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "Прямі ефіри"
+  "labelOngoingLive": {
+    "message": "Поточні прямі ефіри"
   },
-  "descLiveStreams": {
-    "message": "Приховати поточні й заплановані прямі ефіри"
+  "descOngoingLive": {
+    "message": "Приховати прямі ефіри, які тривають зараз"
+  },
+  "labelScheduledLive": {
+    "message": "Заплановані прямі ефіри"
+  },
+  "descScheduledLive": {
+    "message": "Приховати прямі ефіри, які ще не почалися"
   },
   "labelPremieres": {
     "message": "Прем’єри"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Використовувати менші мініатюри (потрібен режим списку)"
+  },
+  "labelListDescriptions": {
+    "message": "Описи відео"
+  },
+  "descListDescriptions": {
+    "message": "Приховати описи відео в режимі списку"
   }
 }

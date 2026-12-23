@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Video oynatıcı"
   },
+  "groupListView": {
+    "message": "Liste görünümü"
+  },
   "groupMisc": {
     "message": "Diğer"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premium tanıtımlarını gizle"
   },
-  "labelLiveStreams": {
-    "message": "Canlı yayınlar"
+  "labelOngoingLive": {
+    "message": "Devam eden canlı yayınlar"
   },
-  "descLiveStreams": {
-    "message": "Planlanmış ve devam eden canlı yayınları gizle"
+  "descOngoingLive": {
+    "message": "Şu anda yayında olan canlı yayınları gizle"
+  },
+  "labelScheduledLive": {
+    "message": "Planlanmış canlı yayınlar"
+  },
+  "descScheduledLive": {
+    "message": "Henüz başlamamış canlı yayınları gizle"
   },
   "labelPremieres": {
     "message": "İlk gösterimler"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Küçük resimlerin boyutunu azalt (Liste görünümü açık olmalı)"
+  },
+  "labelListDescriptions": {
+    "message": "Video açıklamaları"
+  },
+  "descListDescriptions": {
+    "message": "Liste görünümünde video açıklamalarını gizle"
   }
 }

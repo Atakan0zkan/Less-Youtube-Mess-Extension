@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Trình phát video"
   },
+  "groupListView": {
+    "message": "Dạng danh sách"
+  },
   "groupMisc": {
     "message": "Khác"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Ẩn cửa sổ quảng bá YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "Phát trực tiếp"
+  "labelOngoingLive": {
+    "message": "Buổi phát trực tiếp đang diễn ra"
   },
-  "descLiveStreams": {
-    "message": "Ẩn các buổi phát trực tiếp sắp diễn ra hoặc đang phát"
+  "descOngoingLive": {
+    "message": "Ẩn các buổi phát trực tiếp đang phát"
+  },
+  "labelScheduledLive": {
+    "message": "Buổi phát trực tiếp đã lên lịch"
+  },
+  "descScheduledLive": {
+    "message": "Ẩn các buổi phát trực tiếp chưa bắt đầu"
   },
   "labelPremieres": {
     "message": "Công chiếu"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Giảm kích thước hình thu nhỏ (cần bật Dạng danh sách)"
+  },
+  "labelListDescriptions": {
+    "message": "Mô tả video"
+  },
+  "descListDescriptions": {
+    "message": "Ẩn mô tả video trong Dạng danh sách"
   }
 }

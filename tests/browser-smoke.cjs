@@ -151,6 +151,7 @@ ytd-browse[hidden]{display:none}
 <ytd-browse page-subtype="subscriptions" id="feed-browse"><ytd-rich-grid-renderer><div id="contents">
 <ytd-rich-item-renderer id="list-item"><yt-lockup-view-model><div id="list-row"><a href="/watch?v=bad" id="list-link"><yt-thumbnail-view-model><img id="list-img" src="about:blank"></yt-thumbnail-view-model></a><yt-content-metadata-view-model>Meta</yt-content-metadata-view-model></div></yt-lockup-view-model></ytd-rich-item-renderer>
 <ytd-rich-item-renderer id="live-item"><div overlay-style="LIVE">LIVE</div><a href="/watch?v=bad2">Live video</a></ytd-rich-item-renderer>
+<ytd-rich-item-renderer id="scheduled-item"><span class="ytBadgeShapeText">Upcoming</span><a id="video-title-link" href="/watch?v=schedule001">Scheduled video</a><yt-content-metadata-view-model><span>Scheduled for 12/31/26, 3:00 PM</span></yt-content-metadata-view-model></ytd-rich-item-renderer>
 <ytd-rich-item-renderer id="premiere-item"><span class="ytBadgeShapeText">PREMIERE</span><a id="video-title-link" href="/watch?v=PREMIERE001">Premiere video</a></ytd-rich-item-renderer>
 </div></ytd-rich-grid-renderer></ytd-browse>
 <tp-yt-paper-dialog id="premium" opened><yt-upsell-dialog-renderer>Premium</yt-upsell-dialog-renderer></tp-yt-paper-dialog>
@@ -344,7 +345,7 @@ async function main() {
         hide_autoplay: false, hide_premium_popups: false, hide_shorts: false,
         hide_search_suggestions: false, hide_voice_search: false, hide_notif_bell: false,
         hide_youtube_logo: false, hide_create_button: false, blur_thumbnails: false,
-        disable_thumbnail_playback: false, hide_live: false, hide_premieres: false,
+        disable_thumbnail_playback: false, hide_ongoing_live: false, hide_scheduled_live: false, hide_premieres: false,
     });
     for (const [, selector] of matrix) {
         assert.notEqual(await display(selector), 'none', `${selector} restored`);
@@ -461,7 +462,7 @@ async function main() {
                 }
                 return { rows: document.querySelectorAll('.setting-item').length, errors, direction: document.documentElement.dir };
             })()`);
-            assert.equal(layout.rows, 25, `${locale} translated rows`);
+            assert.equal(layout.rows, 27, `${locale} translated rows`);
             assert.equal(layout.direction, ['ar', 'fa'].includes(locale) ? 'rtl' : 'ltr', locale);
             assert.deepEqual(layout.errors, [], `${locale} text layout: ${layout.errors.join(', ')}`);
             report.locales.push({ name: locale, ...layout });
@@ -478,7 +479,7 @@ async function main() {
                 fs.writeFileSync(path.join(screenshotDirectory, `${locale}.png`), Buffer.from(screenshot.data, 'base64'));
                 await popup.evaluate("document.body.style.maxHeight = ''");
             }
-            console.log(`PASS: localization layout ${locale} (25 rows, ${layout.direction})`);
+            console.log(`PASS: localization layout ${locale} (27 rows, ${layout.direction})`);
         }
         await popup.evaluate("applyI18n('en')");
     }

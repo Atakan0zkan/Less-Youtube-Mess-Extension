@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Odtwarzacz wideo"
   },
+  "groupListView": {
+    "message": "Widok listy"
+  },
   "groupMisc": {
     "message": "Inne"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Ukryj wyskakujące promocje YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "Transmisje na żywo"
+  "labelOngoingLive": {
+    "message": "Trwające transmisje na żywo"
   },
-  "descLiveStreams": {
-    "message": "Ukryj trwające i zaplanowane transmisje na żywo"
+  "descOngoingLive": {
+    "message": "Ukryj transmisje, które są teraz na żywo"
+  },
+  "labelScheduledLive": {
+    "message": "Zaplanowane transmisje na żywo"
+  },
+  "descScheduledLive": {
+    "message": "Ukryj transmisje na żywo, które jeszcze się nie rozpoczęły"
   },
   "labelPremieres": {
     "message": "Premiery"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Używaj mniejszych miniaturek (wymaga Widoku listy)"
+  },
+  "labelListDescriptions": {
+    "message": "Opisy filmów"
+  },
+  "descListDescriptions": {
+    "message": "Ukryj opisy filmów w Widoku listy"
   }
 }

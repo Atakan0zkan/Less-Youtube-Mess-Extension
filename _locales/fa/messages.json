@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "پخش‌کننده ویدیو"
   },
+  "groupListView": {
+    "message": "نمای فهرستی"
+  },
   "groupMisc": {
     "message": "موارد دیگر"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "پنهان کردن پنجره‌های تبلیغاتی YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "پخش‌های زنده"
+  "labelOngoingLive": {
+    "message": "پخش‌های زندهٔ در حال اجرا"
   },
-  "descLiveStreams": {
-    "message": "پنهان کردن پخش‌های زندهٔ در حال اجرا و برنامه‌ریزی‌شده"
+  "descOngoingLive": {
+    "message": "پنهان کردن پخش‌های زنده‌ای که اکنون در حال اجرا هستند"
+  },
+  "labelScheduledLive": {
+    "message": "پخش‌های زندهٔ برنامه‌ریزی‌شده"
+  },
+  "descScheduledLive": {
+    "message": "پنهان کردن پخش‌های زنده‌ای که هنوز شروع نشده‌اند"
   },
   "labelPremieres": {
     "message": "نمایش‌های افتتاحیه"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "استفاده از تصاویر بندانگشتی کوچک‌تر (نیازمند نمای فهرستی)"
+  },
+  "labelListDescriptions": {
+    "message": "توضیحات ویدیو"
+  },
+  "descListDescriptions": {
+    "message": "پنهان کردن توضیحات ویدیوها در نمای فهرستی"
   }
 }

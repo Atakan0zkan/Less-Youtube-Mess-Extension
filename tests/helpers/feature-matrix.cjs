@@ -25,13 +25,15 @@ const displayFeatures = [
     ['hide_youtube_logo', '#logo'],
     ['hide_create_button', '#create-btn'],
     ['disable_thumbnail_playback', '#thumb-preview'],
-    ['hide_live', '#live-item'],
+    ['hide_ongoing_live', '#live-item'],
+    ['hide_scheduled_live', '#scheduled-item'],
     ['hide_premieres', '#premiere-item']
 ];
 const specialScenarios = {
     hide_sidebar: 'transcript click escape and native states preserve the panel, not recommendations',
     list_view: 'list and compact preserve native preview layers, progress and channel metadata',
     compact_list_view: 'list and compact preserve native preview layers, progress and channel metadata',
+    hide_list_descriptions: 'descriptions fetch lazily, cache canonical URLs and render hostile HTML as text',
     blur_thumbnails: 'thumbnail blur reveals on real mouse hover and cleans up on disable',
     disable_auto_dubbing: 'audio bridge selects the original track once and preserves the native audio menu',
     default_subscriptions: 'SPA routes preserve preferences without leaking subscription layout or work'

@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Video Player"
   },
+  "groupListView": {
+    "message": "Listview"
+  },
   "groupMisc": {
     "message": "Misc"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Hide YouTube Premium promotions"
   },
-  "labelLiveStreams": {
-    "message": "Live Streams"
+  "labelOngoingLive": {
+    "message": "Ongoing Live Streams"
   },
-  "descLiveStreams": {
-    "message": "Hide ongoing and scheduled live streams"
+  "descOngoingLive": {
+    "message": "Hide live streams that are on air now"
+  },
+  "labelScheduledLive": {
+    "message": "Scheduled Live Streams"
+  },
+  "descScheduledLive": {
+    "message": "Hide live streams that have not started yet"
   },
   "labelPremieres": {
     "message": "Premieres"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Smaller thumbnails (requires List View)"
+  },
+  "labelListDescriptions": {
+    "message": "Video Descriptions"
+  },
+  "descListDescriptions": {
+    "message": "Hide video descriptions in List View"
   }
 }

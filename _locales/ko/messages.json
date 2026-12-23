@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "동영상 플레이어"
   },
+  "groupListView": {
+    "message": "목록 보기"
+  },
   "groupMisc": {
     "message": "기타"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premium 프로모션 광고 숨기기"
   },
-  "labelLiveStreams": {
-    "message": "실시간 스트리밍"
+  "labelOngoingLive": {
+    "message": "진행 중인 실시간 스트리밍"
   },
-  "descLiveStreams": {
-    "message": "진행 중이거나 예정된 실시간 스트리밍 숨기기"
+  "descOngoingLive": {
+    "message": "지금 방송 중인 실시간 스트리밍 숨기기"
+  },
+  "labelScheduledLive": {
+    "message": "예정된 실시간 스트리밍"
+  },
+  "descScheduledLive": {
+    "message": "아직 시작되지 않은 실시간 스트리밍 숨기기"
   },
   "labelPremieres": {
     "message": "최초 공개"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "목록의 썸네일을 작게 표시 (목록 보기 활성화 필요)"
+  },
+  "labelListDescriptions": {
+    "message": "동영상 설명"
+  },
+  "descListDescriptions": {
+    "message": "목록 보기에서 동영상 설명 숨기기"
   }
 }
