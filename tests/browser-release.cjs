@@ -167,6 +167,13 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
         await settings(defaults);
     });
 
+    await check('a merged guide and the description keep everything the settings do not name', async () => {
+        await settings({ hide_explore: true, hide_more_from_youtube: true, hide_you_section: true, hide_subscriptions_section: true, hide_likes: true });
+        for (const selector of ['#merged-gaming', '#merged-premium', '#merged-history', '#likes-factoid']) assert.equal(await display(selector), 'none', selector);
+        for (const selector of ['#guide-merged', '#merged-home', '#merged-subs', '#views-factoid', '#date-factoid']) assert.notEqual(await display(selector), 'none', selector);
+        await settings(defaults);
+    });
+
     await check('autoplay actually turns off while like and audio-menu controls remain usable', async () => {
         await page.evaluate(`(() => {
             const toggle = document.createElement('button'); toggle.className = 'ytp-autonav-toggle-button';
@@ -311,10 +318,9 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
         for (const route of ['/results?search_query=test', '/watch?v=abcdefghijk', '/feed/subscriptions', '/']) {
             await page.evaluate(`history.pushState({},'',${JSON.stringify(route)}); document.dispatchEvent(new Event('yt-navigate-finish'))`);
             await until(() => content(`lastUrl === location.href && ${JSON.stringify(route === '/feed/subscriptions')} === isSubscriptionsPage()`), `SPA ${route}`);
-            if (route !== '/feed/subscriptions') {
-                assert.notEqual(await page.evaluate("document.querySelector('ytd-browse').getAttribute('page-subtype')"), 'subscriptions');
-                assert.equal(await content('activeControllers.size + fetchQueue.length'), 0);
-            }
+            assert.equal(await page.evaluate("document.querySelector('#cached-home').getAttribute('page-subtype')"), 'home', 'a cached page keeps its own type');
+            assert.equal(await page.evaluate("document.querySelector('#feed-browse').getAttribute('page-subtype')"), 'subscriptions');
+            if (route !== '/feed/subscriptions') assert.equal(await content('activeControllers.size + fetchQueue.length'), 0);
             assert.equal(await page.evaluate("document.documentElement.getAttribute('hide_comments')"), 'true');
         }
         await settings({ default_subscriptions: true });

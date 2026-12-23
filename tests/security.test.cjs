@@ -120,9 +120,7 @@ for (const failure of ['http', 'body', 'read', 'cancel', 'parse']) {
                 cancel: async () => { if (failure === 'cancel') throw new Error('Already closed'); }
             }) }
         });
-        env.context.DOMParser = class {
-            parseFromString() { if (failure === 'parse') throw new Error('Bad response'); return { querySelector: () => null }; }
-        };
+        env.context.parseShortDescription = () => { if (failure === 'parse') throw new Error('Bad response'); return null; };
         assert.equal(await env.context.fetchVideoDescription('/watch?v=abcdefghijk'), null);
         await settle();
         assert.equal(env.timers.size, 0);

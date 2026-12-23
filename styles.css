@@ -28,30 +28,49 @@ html[hide_left_nav="true"] ytd-page-manager {
 }
 
 /* ===== 1.1. SPECIFIC LEFT NAVIGATION SECTIONS ===== */
-/* RISK-01 Tested: 2026-04 — href-based section detection for Explore */
-html[hide_explore="true"] ytd-guide-section-renderer:has(a[href*="/gaming"]),
-html[hide_explore="true"] ytd-guide-section-renderer:has(a[href*="/trending"]) {
+/* Sections are recognised by their links. YouTube also serves a merged guide (signed-out
+   pages, 2026-12) that keeps Home, Subscriptions, Explore and Premium entries in ONE section;
+   there only the matching entries are hidden, never the section that holds the Home link. */
+html[hide_explore="true"] ytd-guide-section-renderer:not(:has(a[href="/"])):has(a[href*="/gaming"], a[href*="/trending"]),
+html[hide_explore="true"] ytd-guide-section-renderer:has(a[href="/"]) ytd-guide-entry-renderer:has(
+    a[href*="/gaming"],
+    a[href*="/trending"],
+    a[href*="/playables"],
+    a[href*="charts.youtube.com"],
+    a[href="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"],
+    a[href="/channel/UC4R8DWoMoI7CAwX8_LjQHig"],
+    a[href="/channel/UCYfdidRxbB8Qhf0Nx7ioOYw"],
+    a[href="/channel/UCEgdi0XIXXZ-qJOFPf4JSKw"]
+) {
     display: none !important;
 }
 
-/* RISK-01 Tested: 2026-04 — href-based section detection for More from YouTube */
-html[hide_more_from_youtube="true"] ytd-guide-section-renderer:has(a[href*="/premium"]),
-html[hide_more_from_youtube="true"] ytd-guide-section-renderer:has(a[href*="youtubekids.com"]) {
+html[hide_more_from_youtube="true"] ytd-guide-section-renderer:not(:has(a[href="/"])):has(a[href*="/premium"], a[href*="youtubekids.com"]),
+html[hide_more_from_youtube="true"] ytd-guide-section-renderer:has(a[href="/"]) ytd-guide-entry-renderer:has(
+    a[href*="/premium"],
+    a[href*="music.youtube.com"],
+    a[href*="youtubekids.com"],
+    a[href="/labs"]
+) {
     display: none !important;
 }
 
 /* You */
-/* RISK-01 Tested: 2026-04 — href pattern for You section */
-html[hide_you_section="true"] ytd-guide-section-renderer:has(a[href*="/feed/history"]),
-html[hide_you_section="true"] ytd-guide-section-renderer:has(a[href*="/playlist?list=WL"]) {
+html[hide_you_section="true"] ytd-guide-section-renderer:not(:has(a[href="/"])):has(a[href*="/feed/history"], a[href*="/playlist?list=WL"]),
+html[hide_you_section="true"] ytd-guide-section-renderer:has(a[href="/"]) ytd-guide-entry-renderer:has(
+    a[href="/feed/you"],
+    a[href*="/feed/history"],
+    a[href="/feed/playlists"],
+    a[href*="/playlist?list=WL"],
+    a[href*="/playlist?list=LL"]
+) {
     display: none !important;
 }
 
 /* Subscriptions section — targets sections with the "All subscriptions" link or individual channel links.
-   Does NOT use :has(ytd-guide-collapsible-entry-renderer) as it also matches other sections.
-   RISK-01 Tested: 2026-04 */
-html[hide_subscriptions_section="true"] ytd-guide-section-renderer:has(a[href="/feed/channels"]),
-html[hide_subscriptions_section="true"] ytd-guide-section-renderer:has(> #items > ytd-guide-entry-renderer > a[href^="/@"]) {
+   Does NOT use :has(ytd-guide-collapsible-entry-renderer) as it also matches other sections. */
+html[hide_subscriptions_section="true"] ytd-guide-section-renderer:not(:has(a[href="/"])):has(a[href="/feed/channels"]),
+html[hide_subscriptions_section="true"] ytd-guide-section-renderer:not(:has(a[href="/"])):has(> #items > ytd-guide-entry-renderer > a[href^="/@"]) {
     display: none !important;
 }
 
@@ -230,6 +249,8 @@ html[hide_end_suggestions="true"] .ytp-fullscreen-grid-stills-container {
 
 /* ===== 4.1. HIDE LIKES ===== */
 /* RISK-01 Tested: 2026-04 — like button selectors rely on view-model class names */
+/* "20M Likes" in the expanded description: the factoid right before the view count */
+html[hide_likes="true"] factoid-renderer:has(+ view-count-factoid-renderer),
 html[hide_likes="true"] like-button-view-model .yt-core-attributed-string,
 html[hide_likes="true"] like-button-view-model .ytCoreAttributedString,
 html[hide_likes="true"] document-like-button-view-model .yt-core-attributed-string,
@@ -297,7 +318,6 @@ html[hide_shorts="true"] ytd-rich-section-renderer:has(ytd-reel-shelf-renderer),
 html[hide_shorts="true"] ytd-search ytd-reel-shelf-renderer,
 html[hide_shorts="true"] ytd-search ytd-video-renderer[is_short="true"],
 html[hide_shorts="true"] grid-shelf-view-model:has(a[href*="/shorts/"]),
-html[hide_shorts="true"] grid-shelf-view-model.ytGridShelfViewModelHost,
 
 /* Subscriptions page shorts */
 html[hide_shorts="true"] ytd-browse[page-subtype="subscriptions"] ytd-rich-item-renderer[is_sub_short],

@@ -107,8 +107,9 @@ ytd-topbar-logo-renderer,yt-icon-button,ytd-notification-topbar-button-renderer 
 ytd-watch-metadata,#actions,#segmented-like-button {display:block}
 ytd-thumbnail{display:block;width:120px;height:68px}
 ytd-video-preview{display:block;width:120px;height:68px}
-ytd-guide-section-renderer{display:block}
+ytd-guide-section-renderer,ytd-guide-entry-renderer,factoid-renderer{display:block}
 ytd-browse,ytd-rich-grid-renderer,#contents,ytd-rich-item-renderer,yt-lockup-view-model {display:block}
+ytd-browse[hidden]{display:none}
 </style></head><body><ytd-app>
 <ytd-masthead><div id="buttons">
 <ytd-topbar-menu-button-renderer id="create-btn"><a href="/upload">Create</a></ytd-topbar-menu-button-renderer>
@@ -121,6 +122,13 @@ ytd-browse,ytd-rich-grid-renderer,#contents,ytd-rich-item-renderer,yt-lockup-vie
 <ytd-guide-section-renderer id="guide-you"><a href="/feed/history">History</a></ytd-guide-section-renderer>
 <ytd-guide-section-renderer id="guide-explore"><a href="/trending">Trending</a></ytd-guide-section-renderer>
 <ytd-guide-section-renderer id="guide-more"><a href="/premium">Premium</a></ytd-guide-section-renderer>
+<ytd-guide-section-renderer id="guide-merged"><div id="items">
+<ytd-guide-entry-renderer id="merged-home"><a href="/">Home</a></ytd-guide-entry-renderer>
+<ytd-guide-entry-renderer id="merged-subs"><a href="/feed/subscriptions">Subscriptions</a></ytd-guide-entry-renderer>
+<ytd-guide-entry-renderer id="merged-history"><a href="/feed/history">History</a></ytd-guide-entry-renderer>
+<ytd-guide-entry-renderer id="merged-premium"><a href="/premium">YouTube Premium</a></ytd-guide-entry-renderer>
+<ytd-guide-entry-renderer id="merged-gaming"><a href="/gaming">Gaming</a></ytd-guide-entry-renderer>
+</div></ytd-guide-section-renderer>
 <a title="Shorts" id="shorts-link" href="/shorts/abc">Shorts</a>
 <ytd-reel-shelf-renderer id="shorts-shelf">Shorts shelf</ytd-reel-shelf-renderer>
 <div class="sbdd_a" id="search-sugg">Suggestions</div>
@@ -130,7 +138,7 @@ ytd-browse,ytd-rich-grid-renderer,#contents,ytd-rich-item-renderer,yt-lockup-vie
 <div class="ytp-autonav-toggle-button-container" id="autoplay-toggle">Autoplay</div>
 <ytd-watch-metadata><div id="actions">
 <div id="segmented-like-button"><button id="like-button" aria-label="Like"><span class="yt-core-attributed-string" id="like-text">12K</span></button></div>
-</div></ytd-watch-metadata>
+</div><div id="factoids"><factoid-renderer id="likes-factoid">20M Likes</factoid-renderer><view-count-factoid-renderer><factoid-renderer id="views-factoid">452M Views</factoid-renderer></view-count-factoid-renderer><factoid-renderer id="date-factoid">2005</factoid-renderer></div></ytd-watch-metadata>
 <ytd-mealbar-promo-renderer id="mealbar">Premium promo</ytd-mealbar-promo-renderer>
 <ytd-thumbnail id="blur-thumb"><img src="about:blank"></ytd-thumbnail>
 <ytd-video-preview id="thumb-preview"><video></video></ytd-video-preview>
@@ -139,7 +147,8 @@ ytd-browse,ytd-rich-grid-renderer,#contents,ytd-rich-item-renderer,yt-lockup-vie
 <div id="secondary"><div id="related">Recommendations</div>
 <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-searchable-transcript" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN">Transcript</ytd-engagement-panel-section-list-renderer>
 </div></div></ytd-watch-flexy>
-<ytd-browse page-subtype="subscriptions"><ytd-rich-grid-renderer><div id="contents">
+<ytd-browse page-subtype="home" id="cached-home" hidden></ytd-browse>
+<ytd-browse page-subtype="subscriptions" id="feed-browse"><ytd-rich-grid-renderer><div id="contents">
 <ytd-rich-item-renderer id="list-item"><yt-lockup-view-model><div id="list-row"><a href="/watch?v=bad" id="list-link"><yt-thumbnail-view-model><img id="list-img" src="about:blank"></yt-thumbnail-view-model></a><yt-content-metadata-view-model>Meta</yt-content-metadata-view-model></div></yt-lockup-view-model></ytd-rich-item-renderer>
 <ytd-rich-item-renderer id="live-item"><div overlay-style="LIVE">LIVE</div><a href="/watch?v=bad2">Live video</a></ytd-rich-item-renderer>
 <ytd-rich-item-renderer id="premiere-item"><span class="ytBadgeShapeText">PREMIERE</span><a id="video-title-link" href="/watch?v=PREMIERE001">Premiere video</a></ytd-rich-item-renderer>
@@ -176,21 +185,23 @@ async function interceptFixtures(client) {
             return;
         }
         let html;
+        let contentType = 'text/html';
         if (['https://www.youtube.com', 'https://example.test'].includes(url.origin) && url.pathname === '/favicon.ico' && !url.search) {
             await reply('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 204 });
             return;
         }
         if (url.origin === 'https://www.youtube.com') {
             if (event.resourceType === 'Document') html = fixture;
-            else if (url.pathname === '/watch' && /^[A-Za-z0-9_-]{11}$/.test(url.searchParams.get('v') || '')) {
+            else if (url.pathname === '/youtubei/v1/player' && event.request.method === 'POST') {
                 report.network.descriptions++;
-                html = '<!doctype html><head><meta name="description" content="Safe description &lt;img src=x onerror=&quot;window.releaseXss=true&quot;&gt;"></head><body>Not downloaded</body>';
+                contentType = 'application/json';
+                html = JSON.stringify({ videoDetails: { shortDescription: 'Safe description <img src=x onerror="window.releaseXss=true">' } });
             }
         } else if (url.origin === 'https://example.test' && event.resourceType === 'Document') {
             html = '<!doctype html><title>Foreign fixture</title><h1>Outside YouTube</h1>';
         }
         if (html !== undefined) {
-            await reply('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }], body: Buffer.from(html).toString('base64') });
+            await reply('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: `${contentType}; charset=utf-8` }], body: Buffer.from(html).toString('base64') });
         } else {
             report.network.denied.push(`${event.resourceType} ${url.origin}${url.pathname}`);
             await reply('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' });
@@ -320,7 +331,7 @@ async function main() {
     };
     const matrix = displayFeatures;
     for (const [setting, selector] of matrix) await hidden(setting, selector);
-    console.log('PASS: display matrix hides (20 checks)');
+    console.log(`PASS: display matrix hides (${matrix.length} checks)`);
     // Blur asserts filter instead of display.
     await settings({ blur_thumbnails: true });
     await until(async () => (await cssProp('#blur-thumb', 'filter')) !== 'none', 'blur filter');
@@ -342,8 +353,7 @@ async function main() {
     assert.equal(await page.evaluate(`document.querySelectorAll('[data-lym-control-hidden],[data-lym-likes-applied]').length`), 0);
     console.log('PASS: matrix off-state restores all elements');
 
-    // ---- List View runs on the subscriptions page: content.js strips the
-    // page-subtype marker elsewhere by design, so navigate there first ----
+    // ---- List View CSS and descriptions apply to the subscriptions page only ----
     await navigateAndRefresh('https://www.youtube.com/feed/subscriptions', 'subscriptions page context');
     await settings({ list_view: true });
     await until(async () => (await cssProp('#list-img', 'width')) === '260px', 'list thumbnail 260px');
@@ -493,30 +503,18 @@ async function main() {
         const trigger = "document.querySelector('ytd-video-description-transcript-section-renderer button, yt-video-description-transcript-section-renderer button')";
         await until(() => page.evaluate(`!!${trigger}`), 'live transcript trigger', 30000);
         await page.evaluate(`${trigger}.click()`);
-        await until(() => page.evaluate("[...document.querySelectorAll('#secondary [target-id*=transcript]')].some(el=>el.getBoundingClientRect().height>0 && getComputedStyle(el).display!=='none')"), 'live transcript', 30000);
+        // YouTube opens the transcript in its own panel or in an unnamed "In this video" panel.
+        await until(() => page.evaluate("[...document.querySelectorAll('#secondary ytd-transcript-segment-renderer, #secondary transcript-segment-view-model')].some(el=>el.getBoundingClientRect().height>0 && getComputedStyle(el).display!=='none')"), 'live transcript', 30000);
         assert.equal(await display('#related'), 'none');
         assert.notEqual(await display('#secondary'), 'none');
         console.log('PASS: LIVE YouTube transcript opened with sidebar already hidden');
         const liveContext = [...contexts.values()].find(context => context.origin.startsWith('chrome-extension://'));
         const description = await page.evaluate(`(async () => {
-            const current = await fetchVideoDescription(location.href);
-            const response = await fetch(getCanonicalWatchUrl(location.href), {credentials:'omit', mode:'same-origin'});
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let head = '';
-            try {
-                while (true) {
-                    const {done,value} = await reader.read();
-                    if (done) break;
-                    head += decoder.decode(value,{stream:true});
-                    if (head.includes('</head>') || head.length > 15000) break;
-                }
-            } finally { await reader.cancel(); }
-            const previous = new DOMParser().parseFromString(head,'text/html').querySelector('meta[name="description"]')?.content;
-            return {currentLength:current?.length || 0, previousLength:previous?.length || 0};
+            const text = await fetchVideoDescription(location.href);
+            return { length: text?.length || 0 };
         })()`, liveContext.id);
-        assert.ok(!description.previousLength || description.currentLength > 0, 'Description available under old limit must remain available');
-        console.log('LIVE description comparison:', JSON.stringify(description));
+        assert.ok(description.length > 0, 'Real YouTube must return a description');
+        console.log('PASS: LIVE YouTube description', JSON.stringify(description));
     }
 }
 

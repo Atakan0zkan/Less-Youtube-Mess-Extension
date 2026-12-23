@@ -143,19 +143,23 @@ test('performance: description cache stays bounded at 250 and reuses canonical h
     assert.equal(env.timers.size, 0);
 });
 
-test('performance: streaming stops at head end and never decodes past 15000 bytes', async () => {
-    for (const mode of ['head', 'budget']) {
+test('performance: description streaming stops with the response and never decodes past 15000 bytes', async () => {
+    for (const mode of ['complete', 'budget']) {
         const env = environment();
         let reads = 0;
         let cancels = 0;
         let parsed = '';
         env.context.fetch = async () => ({ ok: true, body: { getReader: () => ({
-            read: async () => { reads++; return { done: false, value: new TextEncoder().encode(mode === 'head' ? '<head><meta></head>' : 'x'.repeat(50000)) }; },
+            read: async () => {
+                if (++reads > 1 && mode === 'complete') return { done: true };
+                return { done: false, value: new TextEncoder().encode(mode === 'complete' ? '{"shortDescription":"Text"}' : 'x'.repeat(50000)) };
+            },
             cancel: async () => cancels++
         }) } });
-        env.context.DOMParser = class { parseFromString(text) { parsed = text; return { querySelector: () => null }; } };
+        env.context.parseShortDescription = text => { parsed = text; return null; };
         await env.context.fetchVideoDescription('/watch?v=abcdefghijk');
-        assert.equal(reads, 1);
+        assert.equal(reads, mode === 'complete' ? 2 : 1);
+        assert.ok(parsed.length > 0);
         assert.equal(cancels, 1);
         assert.ok(Buffer.byteLength(parsed) <= 15000);
         assert.equal(env.timers.size, 0);
