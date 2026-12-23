@@ -128,13 +128,13 @@ test('description fetch restricts redirects/referrer and caps decoded bytes', as
             cancel: async () => { cancelled = true; }
         }) } };
     };
-    env.context.DOMParser = class { parseFromString(html) { parsedLength = html.length; return { querySelector: () => null }; } };
+    env.context.parseShortDescription = text => { parsedLength = text.length; return null; };
     await env.run("fetchVideoDescription('/watch?v=abcdefghijk')");
     assert.equal(options.credentials, 'omit');
     assert.equal(options.mode, 'same-origin');
     assert.equal(options.redirect, 'error');
     assert.equal(options.referrerPolicy, 'no-referrer');
-    assert.ok(parsedLength <= 15000);
+    assert.ok(parsedLength > 0 && parsedLength <= 15000);
     assert.equal(cancelled, true);
     assert.equal(env.timers.size, 0);
 });

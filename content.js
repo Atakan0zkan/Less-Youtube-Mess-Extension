@@ -247,12 +247,20 @@ if (isExtensionValid()) {
 
 // ===================== DOM MANIPULATION =====================
 
-// Debounce helper
-function debounce(fn, ms) {
-    let timer;
+// Debounce helper. maxWait keeps a page that never stops mutating (live counters,
+// chat, equalizer animations) from postponing the call forever.
+function debounce(fn, ms, maxWait) {
+    let timer = null;
+    let firstCallAt = 0;
     return (...args) => {
+        const now = Date.now();
+        if (timer === null) firstCallAt = now;
         clearTimeout(timer);
-        timer = setTimeout(() => fn(...args), ms);
+        const delay = Math.max(0, Math.min(ms, firstCallAt + maxWait - now));
+        timer = setTimeout(() => {
+            timer = null;
+            fn(...args);
+        }, delay);
     };
 }
 
@@ -277,6 +285,16 @@ function matchesLocalized(pattern, text) {
     return pattern.test(text) || pattern.test(text.toLocaleLowerCase('tr'));
 }
 
+// YouTube shows the same "Upcoming" badge on scheduled streams and premieres; only the
+// metadata line ("Premieres 12/26/26, 9:00 AM") tells them apart. Each part is tested on
+// its own and must carry a date or time (any number on upcoming cards), so an ordinary
+// channel name does not match.
+function getScheduleTexts(metadata) {
+    if (!metadata) return [];
+    const parts = queryAll(metadata, 'span').map(el => el.textContent || '');
+    return (parts.length > 0 ? parts : [metadata.textContent || '']).filter(text => /\p{Nd}/u.test(text));
+}
+
 // Returns 'live', 'premiere' or null, plus whether the card had rendered enough to cache.
 function classifyLiveItem(item) {
     const badgeTexts = queryAll(item, SELECTORS.LIVE_BADGE_TEXT)
@@ -284,22 +302,25 @@ function classifyLiveItem(item) {
         .map(el => (el.textContent || '').trim())
         .filter(Boolean);
     const metadata = queryOne(item, SELECTORS.CONTENT_METADATA);
-    const metadataText = metadata ? (metadata.textContent || '') : '';
+    const scheduleTexts = getScheduleTexts(metadata);
     const hasLiveStructure = queryAll(item, SELECTORS.LIVE_STRUCTURAL).some(isOutsideAvatar);
     const hasReminder = Array.from(item.querySelectorAll('button, yt-button-shape'))
         .some(btn => LIVE_PREMIERE_PATTERNS.reminderButton.test(`${btn.textContent || ''} ${btn.getAttribute?.('aria-label') || ''}`));
+    const isUpcoming = hasReminder ||
+        badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.upcomingBadge, text));
+    const hasSchedule = pattern => scheduleTexts.some(text => pattern.test(text) &&
+        (isUpcoming || LIVE_PREMIERE_PATTERNS.dateOrTime.test(text)));
     // Metadata renders before lazy thumbnail badges, so only a badge makes the card cacheable.
-    const ready = badgeTexts.length > 0 || hasLiveStructure;
+    // An upcoming card also needs its schedule line before live and premiere can be told apart.
+    const ready = hasLiveStructure || (badgeTexts.length > 0 && (!isUpcoming || scheduleTexts.length > 0));
 
     const isPremiere = badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.premiereBadge, text)) ||
-        LIVE_PREMIERE_PATTERNS.premiereScheduledText.test(metadataText);
+        hasSchedule(LIVE_PREMIERE_PATTERNS.premiereScheduledText);
     if (isPremiere) return { kind: 'premiere', ready };
 
-    const isLive = hasLiveStructure ||
-        badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.liveBadge, text) ||
-            matchesLocalized(LIVE_PREMIERE_PATTERNS.upcomingBadge, text)) ||
-        LIVE_PREMIERE_PATTERNS.scheduledText.test(metadataText) ||
-        hasReminder;
+    const isLive = hasLiveStructure || isUpcoming ||
+        badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.liveBadge, text)) ||
+        hasSchedule(LIVE_PREMIERE_PATTERNS.scheduledText);
     return { kind: isLive ? 'live' : null, ready };
 }
 
@@ -320,7 +341,7 @@ function markLiveAndPremieres(items) {
             item.removeAttribute(LIVE_KIND_ATTR); // Reset in case of recycle
         }
         // Cards render badges lazily; cache only once something classifiable exists.
-        if (ready || kind) {
+        if (ready) {
             item.setAttribute(LIVE_CHECKED_ATTR, videoId);
         } else {
             item.removeAttribute(LIVE_CHECKED_ATTR);
@@ -360,7 +381,11 @@ document.addEventListener('keydown', (event) => {
 // contain:layout, and isolation:isolate on intermediate wrapper elements.
 // Avatar and channel metadata now use YouTube's default layout (flow positioning).
 // DO NOT re-enable without completely rethinking the positioning strategy.
-// See: systemPatterns.md "Let YouTube Handle Avatar/Metadata Layout"
+
+// Media events do not bubble, but the capture phase still reaches the document.
+for (const type of ['loadedmetadata', 'playing']) {
+    document.addEventListener(type, handlePlayerMediaEvent, true);
+}
 
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden && extensionEnabled && isExtensionValid()) {
@@ -473,8 +498,6 @@ function runFeatures() {
     if (!extensionEnabled) return;
 
     try { // IMPROVE-05: Wrap in try-catch to prevent silent crash from unexpected YouTube DOM changes
-        const isSubscriptions = window.location.href.includes('/feed/subscriptions');
-
         // Query items once, share across functions that need them
         let items = null;
         const getItems = () => {
@@ -486,22 +509,11 @@ function runFeatures() {
             markLiveAndPremieres(getLiveCandidateItems());
         }
 
-        if (cachedSettings.list_view) {
-            const browse = document.querySelector('ytd-browse');
-            if (isSubscriptions) {
-                if (browse && browse.getAttribute('page-subtype') !== 'subscriptions') {
-                    browse.setAttribute('page-subtype', 'subscriptions');
-                }
-                // processSubscriptionsHeader disabled — avatar uses YouTube's default layout
-                processVideoDescriptions(getItems());
-            } else if (browse && browse.getAttribute('page-subtype') === 'subscriptions') {
-                // Reset to prevent list view CSS from applying on other pages
-                if (window.location.pathname === '/' || window.location.pathname === '/web') {
-                    browse.setAttribute('page-subtype', 'home');
-                } else {
-                    browse.removeAttribute('page-subtype');
-                }
-            }
+        if (cachedSettings.list_view && isSubscriptionsPage()) {
+            // List View CSS relies on the page-subtype YouTube sets itself. Do not write it here:
+            // several ytd-browse pages stay cached and the first one is often a hidden Home.
+            // processSubscriptionsHeader disabled — avatar uses YouTube's default layout
+            processVideoDescriptions(getItems());
         }
 
         forceLikesVisibility();
@@ -596,14 +608,12 @@ const debouncedRun = debounce(() => {
     if (!isExtensionValid()) return;
     ensureObserverConnected();
     const currentUrl = window.location.href;
-    if (currentUrl !== lastUrl) {
-        handleNavigation(currentUrl);
-    }
+    if (handleNavigation(currentUrl)) return; // Redirecting to subscriptions
     // MutationObserver path: debounce already coalesces rapid DOM changes
     if (extensionEnabled) {
         runFeatures();
     }
-}, 150);
+}, 150, 1000);
 
 const observer = new MutationObserver((mutations) => {
     markFeatureDirtyFromMutations(mutations);

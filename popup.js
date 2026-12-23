@@ -40,7 +40,7 @@ function migrateStoredLegacySettings(stored, normalizedSettings) {
       console.warn('[Less YouTube Mess]', chrome.runtime.lastError.message);
       return;
     }
-    chrome.storage.sync.remove(legacyKeys);
+    chrome.storage.sync.remove(legacyKeys, storageWriteSucceeded);
   };
 
   if (Object.keys(replacements).length > 0) {
@@ -91,9 +91,29 @@ function loadSettings() {
   });
 }
 
+// Reports a failed write; returns true when the last storage call succeeded.
+function storageWriteSucceeded() {
+  if (!chrome.runtime.lastError) return true;
+  console.warn('[Less YouTube Mess]', chrome.runtime.lastError.message);
+  return false;
+}
+
+function saveLocal(values) {
+  chrome.storage.local.set(values, storageWriteSucceeded);
+}
+
 function saveSetting(key, value) {
   if (!SETTINGS_KEYS.includes(key)) return;
-  chrome.storage.sync.set({ [key]: Boolean(value) }); // SEC-02: enforce boolean type
+  const enabled = Boolean(value); // SEC-02: enforce boolean type
+  chrome.storage.sync.set({ [key]: enabled }, () => {
+    if (storageWriteSucceeded()) return;
+    // Chrome can reject the write (e.g. sync write quota). Show the state that is really
+    // stored instead of a switch position the page never received.
+    const el = document.getElementById(key);
+    if (!el || el.checked !== enabled) return;
+    el.checked = !enabled;
+    if (key === 'list_view') updateCompactRowState(el.checked);
+  });
 }
 
 function setupCollapsibleGroups() {
@@ -124,7 +144,7 @@ function setupCollapsibleGroups() {
           header.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
           if (id) {
             collapsed[id] = isCollapsed;
-            chrome.storage.local.set({ collapsed_groups: collapsed });
+            saveLocal({ collapsed_groups: collapsed });
           }
         });
       }
@@ -186,7 +206,7 @@ function setupLanguageToggleButton() {
       ? ''
       : ENGLISH_LANGUAGE_OVERRIDE;
     const appliedOverride = await applyI18n(nextOverride);
-    chrome.storage.local.set({ [LANGUAGE_OVERRIDE_KEY]: appliedOverride });
+    saveLocal({ [LANGUAGE_OVERRIDE_KEY]: appliedOverride });
   });
 }
 
@@ -277,7 +297,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const newState = !currentlyEnabled;
         applyExtensionDisabledState(newState);
         // Persist to local storage — content script reacts via storage.onChanged
-        chrome.storage.local.set({ extension_enabled: newState });
+        chrome.storage.local.set({ extension_enabled: newState }, () => {
+          if (!storageWriteSucceeded()) applyExtensionDisabledState(!newState);
+        });
       });
     }
 
@@ -289,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const next = current === 'dark' ? 'light' : 'dark';
         document.body.setAttribute('data-theme', next);
         // BUG-05: Theme stored in local storage (UI preference, not a sync setting)
-        chrome.storage.local.set({ theme: next });
+        saveLocal({ theme: next });
       });
     }
   });

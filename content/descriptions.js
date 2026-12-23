@@ -7,12 +7,17 @@
 'use strict';
 
 // --- Video Descriptions ---
-// Lazily fetches meta descriptions via IntersectionObserver to limit network requests.
-// Uses streaming fetch to download only the <head> portion (~10KB) instead of full page (~300KB).
+// Lazily fetches descriptions via IntersectionObserver to limit network requests.
+// Watch pages carry their description after ~830 KB of inline data (measured 2026-12), so
+// this asks YouTube's same-origin player endpoint for that single field instead (~1-3 KB).
+const DESCRIPTION_ENDPOINT = 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false&fields=videoDetails.shortDescription';
+// YouTube accepts old client versions (one from 2023 still worked in 2026-12).
+const DESCRIPTION_CLIENT_VERSION = '2.20261215.01.00';
 const MAX_CONCURRENT_FETCHES = 3;
 const MAX_DESCRIPTION_QUEUE = 100;
 const MAX_DESCRIPTION_CACHE_ENTRIES = 250;
-const MAX_DESCRIPTION_HEAD_BYTES = 15000;
+const MAX_DESCRIPTION_BYTES = 15000;
+const MAX_DESCRIPTION_CHARACTERS = 1000; // List View shows three lines.
 let activeFetches = 0;
 const fetchQueue = [];
 const queuedDescriptionItems = new Set();
@@ -43,7 +48,14 @@ function resetDescriptionPipeline({ clearDom = false } = {}) {
 
     if (clearDom) {
         clearDescriptionDom();
+        return;
     }
+
+    // YouTube keeps visited feeds in the DOM. Cards whose request was dropped above must
+    // become eligible again, or they would stay without a description on return.
+    queryAll(document, '[data-desc-done]').forEach(item => {
+        if (!queryOne(item, '.custom-description')) item.removeAttribute('data-desc-done');
+    });
 }
 
 function rememberDescription(canonicalHref, content) {
@@ -54,8 +66,16 @@ function rememberDescription(canonicalHref, content) {
     descriptionCache.set(canonicalHref, content);
 }
 
-// Fetches only the <head> of a YouTube page using streaming reader.
-// Returns the meta description content string, or null.
+// Reads the description out of a possibly truncated JSON response. Only complete
+// characters and escapes match, so the captured text is always a valid JSON string.
+function parseShortDescription(json) {
+    const match = /"shortDescription"\s*:\s*"((?:[^"\\]|\\u[\da-f]{4}|\\[^u])*)/i.exec(json);
+    if (!match) return null;
+    const text = JSON.parse(`"${match[1]}"`).replace(/\s+/g, ' ').trim();
+    return Array.from(text).slice(0, MAX_DESCRIPTION_CHARACTERS).join('') || null;
+}
+
+// Returns the video's description text, or null.
 async function fetchVideoDescription(href) {
     // Security: only allow canonical YouTube watch pages with valid 11-char video IDs.
     const canonicalHref = getCanonicalWatchUrl(href);
@@ -69,14 +89,26 @@ async function fetchVideoDescription(href) {
 
     try {
         // SEC-01: credentials: 'omit' — description fetch does not need auth cookies
-        const response = await fetch(canonicalHref, {
+        const response = await fetch(DESCRIPTION_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                context: {
+                    client: {
+                        clientName: 'WEB',
+                        clientVersion: DESCRIPTION_CLIENT_VERSION,
+                        hl: document.documentElement.getAttribute('lang') || 'en'
+                    }
+                },
+                videoId: new URL(canonicalHref).searchParams.get('v')
+            }),
             signal: controller.signal,
             credentials: 'omit',
             mode: 'same-origin',
             redirect: 'error',
             referrerPolicy: 'no-referrer'
         });
-        // BUG-08: Check response status before reading body — 4xx/5xx have no useful meta
+        // BUG-08: Check response status before reading body — 4xx/5xx have no description
         if (!response.ok || !response.body) return null;
         reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -86,22 +118,16 @@ async function fetchVideoDescription(href) {
         while (true) {
             const { done, value } = await reader.read();
             if (done) break;
-            const chunk = value.subarray(0, MAX_DESCRIPTION_HEAD_BYTES - bytesRead);
+            const chunk = value.subarray(0, MAX_DESCRIPTION_BYTES - bytesRead);
             bytesRead += chunk.byteLength;
             accumulated += decoder.decode(chunk, { stream: true });
             // A single network chunk may exceed the budget. Bound decoding too.
-            if (/<\/head\s*>/i.test(accumulated) || bytesRead >= MAX_DESCRIPTION_HEAD_BYTES) break;
+            if (bytesRead >= MAX_DESCRIPTION_BYTES) break;
         }
 
-        // Parse safely with DOMParser (no script execution, handles all HTML entities natively)
-        const doc = new DOMParser().parseFromString(accumulated, 'text/html');
-        const metaDesc = doc.querySelector('meta[name="description"]');
-        const content = metaDesc?.getAttribute('content');
-        if (content && content !== 'null') {
-            rememberDescription(canonicalHref, content);
-            return content;
-        }
-        return null;
+        const content = parseShortDescription(accumulated);
+        if (content) rememberDescription(canonicalHref, content);
+        return content;
     } catch (e) {
         return null;
     } finally {
@@ -112,6 +138,15 @@ async function fetchVideoDescription(href) {
         controller.abort();
         activeControllers.delete(controller); // PERF-04: Deregister when done
     }
+}
+
+function appendDescription(metadataContainer, content) {
+    // BUG-09: Prevent duplicate descriptions if processQueue races
+    if (metadataContainer.querySelector('.custom-description')) return;
+    const descDiv = document.createElement('div');
+    descDiv.className = 'custom-description';
+    descDiv.textContent = content; // textContent prevents XSS
+    metadataContainer.appendChild(descDiv);
 }
 
 // OPT-2: Iterative processQueue to avoid call stack overflow when the queue contains
@@ -148,22 +183,13 @@ function processQueue() {
                 if (!item.isConnected || !metadataContainer.isConnected) return;
                 if (item.getAttribute('data-desc-done') !== currentVideoId) return;
                 if (getCanonicalWatchUrl(queryOne(item, SELECTORS.TITLE_LINK)?.href) !== currentVideoId) return;
-                if (content) {
-                    // BUG-09: Prevent duplicate descriptions if processQueue races
-                    if (metadataContainer.querySelector('.custom-description')) return;
-                    const descDiv = document.createElement('div');
-                    descDiv.className = 'custom-description';
-                    descDiv.textContent = content; // textContent prevents XSS
-                    metadataContainer.appendChild(descDiv);
-                }
+                if (content) appendDescription(metadataContainer, content);
             })
             .finally(() => {
                 if (generation !== descriptionQueueGeneration) return;
                 activeFetches = Math.max(0, activeFetches - 1);
                 processQueue(); // Re-enter to fill the freed slot
             });
-        // One fetch per loop iteration — finally() handles the rest
-        break;
     }
 }
 
@@ -204,7 +230,12 @@ function processVideoDescriptions(items) {
         const videoId = getCanonicalWatchUrl(linkEl.href);
         if (!videoId) return;
 
-        if (item.getAttribute('data-desc-done') === videoId) return;
+        if (item.getAttribute('data-desc-done') === videoId) {
+            // YouTube re-renders metadata in place, which drops our element.
+            const cached = descriptionCache.get(videoId);
+            if (cached) appendDescription(metadataContainer, cached);
+            return;
+        }
 
         item.setAttribute('data-desc-done', videoId);
 

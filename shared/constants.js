@@ -70,16 +70,18 @@ self.DEFAULTS = {
 // Selectors are ordered from more stable tag/structure/attribute forms to class fallbacks.
 // When YouTube renames classes, update ONLY this section.
 self.SELECTORS = {
+    // Visited pages stay in the DOM as ytd-browse[hidden], and the previous page is still visible
+    // while YouTube switches routes, so match both the page type and visibility.
     SUBSCRIPTION_ITEM: [
-        'ytd-browse ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer',
-        'ytd-browse ytd-rich-grid-renderer > #contents > ytd-rich-grid-media',
-        'ytd-browse ytd-rich-grid-renderer > #contents > yt-lockup-view-model',
-        'ytd-browse #contents > yt-lockup-view-model',
-        'ytd-browse ytd-grid-video-renderer',
-        'ytd-browse ytd-video-renderer',
-        'ytd-browse ytd-rich-grid-renderer yt-lockup-view-model',
-        'ytd-browse #contents yt-lockup-view-model',
-        'ytd-browse yt-lockup-view-model'
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer',
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) ytd-rich-grid-renderer > #contents > ytd-rich-grid-media',
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) ytd-rich-grid-renderer > #contents > yt-lockup-view-model',
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) #contents > yt-lockup-view-model',
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) ytd-grid-video-renderer',
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) ytd-video-renderer',
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) ytd-rich-grid-renderer yt-lockup-view-model',
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) #contents yt-lockup-view-model',
+        'ytd-browse[page-subtype="subscriptions"]:not([hidden]) yt-lockup-view-model'
     ],
     TITLE_LINK: [
         'yt-lockup-metadata-view-model h3 > a[href*="/watch"]',
@@ -143,14 +145,17 @@ self.SETTINGS_STORAGE_KEYS = [...self.SETTINGS_KEYS, ...Object.keys(self.LEGACY_
 
 // Live and premiere detection. Structural badge classes run first in content.js;
 // these locale fallbacks are matched only against thumbnail badges, scheduling
-// metadata and reminder buttons, never against titles or channel names.
+// metadata and reminder buttons, never against titles or channel names. Badge and schedule
+// texts were read from YouTube in all supported languages (2026-12); see
+// tests/helpers/live-texts.cjs. Scheduled streams and premieres share the upcoming badge.
 self.LIVE_PREMIERE_PATTERNS = {
     reminderButton: /(remind me|notify me|bana hatırlat|recuérdame|rappelle-moi|erinnere mich|ricordami|リマインダー|알림 설정|मुझे याद दिलाएं)/i,
-    premiereBadge: /(premiere|première|premieren|premiering|ilk gösterim|i̇lk gösterim|estreno|estreia|anteprima|prima visione|premiera|프리미어|プレミア公開|премьера|прем'єра|прем’єра|tayang perdana|tayangan perdana|العرض الأول|首播|công chiếu|พรีเมียร์|نمایش برتر|প্রিমিয়ার)/i,
-    liveBadge: /(live|canlı|en vivo|en directo|ao vivo|en direct|in diretta|na żywo|прямой эфир|в эфире|наживо|ライブ|라이브|लाइव|siaran langsung|langsung|مباشر|بث مباشر|直播|trực tiếp|สด|زنده|پخش زنده|লাইভ)/i,
-    upcomingBadge: /(upcoming|yakında|próximamente|em breve|bald|demnächst|prossimamente|à venir|bientôt|скоро|незабаром|قريبًا|即将开始|即將開始|wkrótce|sắp diễn ra|เร็วๆ นี้|binnenkort|به‌زودی|শীঘ্রই|akan datang|segera)/i,
-    scheduledText: /(planlandı|scheduled for|programado|programmé|geplant|programmato|予定|예정|निर्धारित)/i,
-    premiereScheduledText: /(premieres\s|premiere on|estreno el|estreia em|première le|premiere am|prima visione il)/i
+    premiereBadge: /(premiere|première|premieren|premiering|ilk gösterim|i̇lk gösterim|estreno|estreia|anteprima|prima visione|premiera|프리미어|プレミア公開|премьера|прем'єра|прем’єра|tayang perdana|tayangan perdana|العرض الأول|首播|công chiếu|พรีเมียร์|نمایش برتر|প্রিমি)/i,
+    liveBadge: /(live|canlı|en vivo|en directo|ao vivo|em direto|en direct|in diretta|na żywo|прямой эфир|в эфире|наживо|ライブ|라이브|लाइव|siaran langsung|langsung|مباشر|بث مباشر|直播|trực tiếp|สด|زنده|پخش زنده|লাইভ)/i,
+    upcomingBadge: /(upcoming|yakında|próximamente|em breve|bald|demnächst|prossimamente|à venir|bientôt|скоро|незабаром|قريبًا|即将开始|即將開始|wkrótce|sắp diễn ra|เร็วๆ นี้|binnenkort|به‌زودی|শীঘ্রই|akan datang|segera|anstehend|in programma|gepland|mendatang|brevemente|القادمة|আসন্ন|آتی|जल्द ही|配信予定|예정|即將直播)/i,
+    scheduledText: /(planlandı|scheduled for|programado|programmé|planifié|geplant|programmato|予定|예정|निर्धारित|शेड्यूल|سيتم بث|তারিখে লাইভ|زمان‌بندی|^tayang \d|dijadualkan|gepland|zaplanowan|agendado|планируем|กำหนดเผยแพร่|заплановано|lên lịch|预定|預定)/i,
+    premiereScheduledText: /(premier|première|premiera|estren|estreia|prima visione|العرض الأول|প্রিমি|اولین نمایش|प्रीमियर|tayang(an)? perdana|プレミア公開|최초 공개|премьер|прем['’]єр|แสดงครั้งแรก|tarihinde yayında|ilk gösterim|công chiếu|首播)/i,
+    dateOrTime: /\p{Nd}{1,2}[:.]\p{Nd}{2}|\p{Nd}+[/.-]\p{Nd}+[/.-]\p{Nd}+/u
 };
 
 const TRUE_SETTING_VALUES = new Set(['true', '1', 'yes', 'on']);

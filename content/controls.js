@@ -194,6 +194,7 @@ const CREATE_TEXT_RE = /(\+?\s*create|oluştur|créer|erstellen|crear|criar|crea
 
 let _lastOriginalAudioRequestUrl = null;
 let _originalAudioTrackTimers = [];
+let _adPlaybackSeen = false;
 
 function getControlText(el) {
     if (!el) return '';
@@ -276,6 +277,21 @@ function scheduleOriginalAudioTrackSelection(force = false) {
             window.dispatchEvent(new CustomEvent(FORCE_ORIGINAL_AUDIO_EVENT));
         }, delay);
         _originalAudioTrackTimers.push(timer);
+    }
+}
+
+// The timed retries end after six seconds, but a pre-roll ad can last longer and the video's
+// own tracks exist only after it. Ask again once, when content playback replaces an ad.
+// Other media events are ignored so a dub the viewer picks by hand is never overridden.
+function handlePlayerMediaEvent(event) {
+    if (!extensionEnabled || !cachedSettings.disable_auto_dubbing || !isExtensionValid()) return;
+    const player = event.target?.closest?.('#movie_player');
+    if (!player) return;
+    if (player.classList.contains('ad-showing')) {
+        _adPlaybackSeen = true;
+    } else if (_adPlaybackSeen) {
+        _adPlaybackSeen = false;
+        scheduleOriginalAudioTrackSelection(true);
     }
 }
 

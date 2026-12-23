@@ -179,7 +179,7 @@ test('unit: description pipeline budgets', () => {
   assert.equal(env.run('MAX_CONCURRENT_FETCHES'), 3);
   assert.equal(env.run('MAX_DESCRIPTION_QUEUE'), 100);
   assert.equal(env.run('MAX_DESCRIPTION_CACHE_ENTRIES'), 250);
-  assert.equal(env.run('MAX_DESCRIPTION_HEAD_BYTES'), 15000);
+  assert.equal(env.run('MAX_DESCRIPTION_BYTES'), 15000);
 });
 
 test('unit: transcript override constants cover both native states', () => {

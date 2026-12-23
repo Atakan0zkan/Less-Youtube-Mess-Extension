@@ -17,14 +17,14 @@
     const DUBBED_AUDIO_RE = /(dubbed|auto.?dubbed|dubbing|automatic dubbing|dublaj|seslendirme|doblaje|doublage|synchronisation|doppiaggio|dublagem|dobragem|дубляж|дубльовано|配音|吹き替え|더빙|डब|مدبلج|พากย์|lồng tiếng|alih suara|ডাব)/i;
 
     function getPlayer() {
-        const ytdPlayer = document.querySelector('ytd-player');
-        if (ytdPlayer && ytdPlayer.player_) return ytdPlayer.player_;
-
-        const moviePlayer = document.getElementById('movie_player');
-        if (moviePlayer && typeof moviePlayer.getAvailableAudioTracks === 'function') return moviePlayer;
-
-        const html5Player = document.querySelector('.html5-video-player');
-        if (html5Player && typeof html5Player.getAvailableAudioTracks === 'function') return html5Player;
+        const candidates = [
+            document.getElementById('movie_player'),
+            document.querySelector('ytd-player')?.player_,
+            document.querySelector('.html5-video-player')
+        ];
+        for (const player of candidates) {
+            if (typeof player?.getAvailableAudioTracks === 'function') return player;
+        }
 
         return null;
     }
@@ -85,6 +85,17 @@
         return parts.join(' ');
     }
 
+    function getTrackId(track) {
+        const id = readLanguageInfo(track)?.id || track?.id;
+        return typeof id === 'string' ? id : '';
+    }
+
+    // YouTube ids are "<language>.<type>": "en-US.4" is the original and "es.3" a dub,
+    // whatever language the track names are shown in.
+    function hasOriginalId(track) {
+        return /\.4$/.test(getTrackId(track));
+    }
+
     function isExplicitOriginal(track) {
         const info = readLanguageInfo(track);
         if (DUBBED_AUDIO_RE.test(getTrackText(track))) return false;
@@ -95,27 +106,28 @@
         return ORIGINAL_AUDIO_RE.test(getTrackText(track));
     }
 
-    function getDefaultAudioTrackIndex(player) {
+    // The caption list names the default track by index into its own audioTracks, which is
+    // ordered differently from the player's list, so resolve it through the shared id.
+    function getDefaultAudioTrackId(player) {
         try {
             const response = typeof player.getPlayerResponse === 'function'
                 ? player.getPlayerResponse()
                 : window.ytInitialPlayerResponse;
-            const index = response?.captions?.playerCaptionsTracklistRenderer?.defaultAudioTrackIndex;
-            return Number.isInteger(index) ? index : -1;
+            const captions = response?.captions?.playerCaptionsTracklistRenderer;
+            const id = captions?.audioTracks?.[captions.defaultAudioTrackIndex]?.audioTrackId;
+            return typeof id === 'string' ? id : '';
         } catch (e) {
-            return -1;
+            return '';
         }
     }
 
     function chooseOriginalTrack(player, tracks) {
-        const explicit = tracks.find(isExplicitOriginal);
+        const explicit = tracks.find(hasOriginalId) || tracks.find(isExplicitOriginal);
         if (explicit) return explicit;
 
-        const defaultIndex = getDefaultAudioTrackIndex(player);
-        if (defaultIndex >= 0 && defaultIndex < tracks.length) {
-            const candidate = tracks[defaultIndex];
-            if (!DUBBED_AUDIO_RE.test(getTrackText(candidate))) return candidate;
-        }
+        const defaultId = getDefaultAudioTrackId(player);
+        const candidate = defaultId && tracks.find(track => getTrackId(track) === defaultId);
+        if (candidate && !DUBBED_AUDIO_RE.test(getTrackText(candidate))) return candidate;
 
         return null;
     }
