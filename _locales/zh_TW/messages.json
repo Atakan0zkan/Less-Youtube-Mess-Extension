@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "影片播放器"
   },
+  "groupListView": {
+    "message": "清單檢視"
+  },
   "groupMisc": {
     "message": "其他"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "隱藏 YouTube Premium 的推廣彈窗"
   },
-  "labelLiveStreams": {
-    "message": "直播"
+  "labelOngoingLive": {
+    "message": "進行中的直播"
   },
-  "descLiveStreams": {
-    "message": "隱藏即將開始及正在進行的直播"
+  "descOngoingLive": {
+    "message": "隱藏目前正在進行的直播"
+  },
+  "labelScheduledLive": {
+    "message": "已排定的直播"
+  },
+  "descScheduledLive": {
+    "message": "隱藏尚未開始的直播"
   },
   "labelPremieres": {
     "message": "首播"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "使用較小的縮圖（需要開啟清單檢視）"
+  },
+  "labelListDescriptions": {
+    "message": "影片說明"
+  },
+  "descListDescriptions": {
+    "message": "在清單檢視中隱藏影片說明"
   }
 }

@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "動画プレーヤー"
   },
+  "groupListView": {
+    "message": "リスト表示"
+  },
   "groupMisc": {
     "message": "その他"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premiumのプロモーションを非表示"
   },
-  "labelLiveStreams": {
-    "message": "ライブ配信"
+  "labelOngoingLive": {
+    "message": "配信中のライブ"
   },
-  "descLiveStreams": {
-    "message": "配信予定または配信中のライブ動画を非表示"
+  "descOngoingLive": {
+    "message": "現在配信中のライブ動画を非表示"
+  },
+  "labelScheduledLive": {
+    "message": "配信予定のライブ"
+  },
+  "descScheduledLive": {
+    "message": "まだ始まっていないライブ動画を非表示"
   },
   "labelPremieres": {
     "message": "プレミア公開"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "サムネイルを小さく表示（リスト表示の有効化が必要）"
+  },
+  "labelListDescriptions": {
+    "message": "動画の説明"
+  },
+  "descListDescriptions": {
+    "message": "リスト表示で動画の説明を非表示"
   }
 }

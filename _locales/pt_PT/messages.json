@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Leitor de vídeo"
   },
+  "groupListView": {
+    "message": "Vista em lista"
+  },
   "groupMisc": {
     "message": "Outros"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Ocultar pop-ups de promoção do YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "Transmissões em direto"
+  "labelOngoingLive": {
+    "message": "Transmissões em curso"
   },
-  "descLiveStreams": {
-    "message": "Ocultar transmissões em direto em curso ou agendadas"
+  "descOngoingLive": {
+    "message": "Ocultar transmissões que estão em direto agora"
+  },
+  "labelScheduledLive": {
+    "message": "Transmissões agendadas"
+  },
+  "descScheduledLive": {
+    "message": "Ocultar transmissões em direto que ainda não começaram"
   },
   "labelPremieres": {
     "message": "Estreias"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Usar miniaturas mais pequenas (requer Vista em lista)"
+  },
+  "labelListDescriptions": {
+    "message": "Descrições dos vídeos"
+  },
+  "descListDescriptions": {
+    "message": "Ocultar as descrições dos vídeos na Vista em lista"
   }
 }

@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Pemain Video"
   },
+  "groupListView": {
+    "message": "Paparan Senarai"
+  },
   "groupMisc": {
     "message": "Lain-lain"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Sembunyikan pop timbul promosi YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "Strim langsung"
+  "labelOngoingLive": {
+    "message": "Strim langsung semasa"
   },
-  "descLiveStreams": {
-    "message": "Sembunyikan strim langsung yang sedang berlangsung atau dijadualkan"
+  "descOngoingLive": {
+    "message": "Sembunyikan strim langsung yang sedang bersiaran"
+  },
+  "labelScheduledLive": {
+    "message": "Strim langsung berjadual"
+  },
+  "descScheduledLive": {
+    "message": "Sembunyikan strim langsung yang belum bermula"
   },
   "labelPremieres": {
     "message": "Tayangan perdana"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Kurangkan saiz imej kecil (memerlukan Paparan Senarai)"
+  },
+  "labelListDescriptions": {
+    "message": "Penerangan video"
+  },
+  "descListDescriptions": {
+    "message": "Sembunyikan penerangan video dalam Paparan Senarai"
   }
 }

@@ -70,8 +70,8 @@ function loadSettings() {
       if (el) el.checked = normalizedSettings[key];
     });
 
-    // Initialise the compact toggle's enabled/disabled state based on loaded list_view
-    updateCompactRowState(normalizedSettings.list_view);
+    // Initialise the dependent toggles' enabled/disabled state based on loaded list_view
+    updateListViewRowStates(normalizedSettings.list_view);
   });
 
   // BUG-05: Theme is a UI preference — store in local storage, not sync.
@@ -112,7 +112,7 @@ function saveSetting(key, value) {
     const el = document.getElementById(key);
     if (!el || el.checked !== enabled) return;
     el.checked = !enabled;
-    if (key === 'list_view') updateCompactRowState(el.checked);
+    if (key === 'list_view') updateListViewRowStates(el.checked);
   });
 }
 
@@ -270,10 +270,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (el) {
         el.addEventListener('change', (e) => {
           saveSetting(key, e.target.checked);
-          // Compact list view depends on list_view being enabled.
-          // Update the compact row's visual state whenever list_view changes.
+          // Compact list view and the description switch depend on list_view being enabled.
+          // Update their visual state whenever list_view changes.
           if (key === 'list_view') {
-            updateCompactRowState(e.target.checked);
+            updateListViewRowStates(e.target.checked);
             // OPT-3: If list_view is turned off, also clear compact_list_view in storage
             // so it doesn't silently remain true while the CSS guard (html[list_view="true"])
             // prevents it from taking effect. Keeps storage consistent with UI state.
@@ -317,18 +317,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// Compact list view only works when list_view is also enabled.
-// Visually disable the compact row when list_view is off.
-function updateCompactRowState(listViewEnabled) {
-  const compactItem = document.getElementById('compact_list_view_item');
-  const compactInput = document.getElementById('compact_list_view');
-  if (!compactItem || !compactInput) return;
-  if (listViewEnabled) {
-    compactItem.removeAttribute('data-disabled');
-    compactInput.disabled = document.body.hasAttribute('data-extension-disabled');
-  } else {
-    compactItem.setAttribute('data-disabled', 'true');
-    compactInput.disabled = true;
+// These settings only work when list_view is also enabled.
+// Visually disable their rows when list_view is off.
+function updateListViewRowStates(listViewEnabled) {
+  for (const key of ['compact_list_view', 'hide_list_descriptions']) {
+    const item = document.getElementById(`${key}_item`);
+    const input = document.getElementById(key);
+    if (!item || !input) continue;
+    if (listViewEnabled) {
+      item.removeAttribute('data-disabled');
+      input.disabled = document.body.hasAttribute('data-extension-disabled');
+    } else {
+      item.setAttribute('data-disabled', 'true');
+      input.disabled = true;
+    }
   }
 }
 
@@ -355,9 +357,9 @@ function applyExtensionDisabledState(enabled) {
     }
   });
 
-  // Re-apply compact dependency state when enabling
+  // Re-apply the List View dependency state when enabling
   if (enabled) {
     const listViewEl = document.getElementById('list_view');
-    if (listViewEl) updateCompactRowState(listViewEl.checked);
+    if (listViewEl) updateListViewRowStates(listViewEl.checked);
   }
 }

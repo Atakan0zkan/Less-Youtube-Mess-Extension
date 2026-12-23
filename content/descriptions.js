@@ -28,6 +28,10 @@ let descriptionQueueGeneration = 0;
 const activeControllers = new Set();
 let descriptionObserver = null;
 
+function shouldShowDescriptions() {
+    return extensionEnabled && cachedSettings.list_view && !cachedSettings.hide_list_descriptions && isSubscriptionsPage();
+}
+
 function clearDescriptionDom() {
     queryAll(document, '.custom-description').forEach(desc => desc.remove());
     queryAll(document, '[data-desc-done]').forEach(item => item.removeAttribute('data-desc-done'));
@@ -152,7 +156,7 @@ function appendDescription(metadataContainer, content) {
 // OPT-2: Iterative processQueue to avoid call stack overflow when the queue contains
 // many consecutive stale items (e.g. after rapid scroll + SPA navigation).
 function processQueue() {
-    if (!extensionEnabled || !cachedSettings.list_view || !isSubscriptionsPage()) return;
+    if (!shouldShowDescriptions()) return;
 
     // Avoid starting new description requests while the tab is hidden.
     // Active requests are allowed to finish; visibilitychange resumes the queue.
@@ -179,7 +183,7 @@ function processQueue() {
         fetchVideoDescription(linkEl.href)
             .then(content => {
                 if (generation !== descriptionQueueGeneration) return;
-                if (!extensionEnabled || !cachedSettings.list_view || !isSubscriptionsPage()) return;
+                if (!shouldShowDescriptions()) return;
                 if (!item.isConnected || !metadataContainer.isConnected) return;
                 if (item.getAttribute('data-desc-done') !== currentVideoId) return;
                 if (getCanonicalWatchUrl(queryOne(item, SELECTORS.TITLE_LINK)?.href) !== currentVideoId) return;

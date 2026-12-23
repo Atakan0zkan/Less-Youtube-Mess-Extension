@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Видеоплеер"
   },
+  "groupListView": {
+    "message": "Режим списка"
+  },
   "groupMisc": {
     "message": "Другое"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Скрыть всплывающие предложения YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "Прямые эфиры"
+  "labelOngoingLive": {
+    "message": "Текущие прямые эфиры"
   },
-  "descLiveStreams": {
-    "message": "Скрыть текущие и запланированные прямые эфиры"
+  "descOngoingLive": {
+    "message": "Скрыть прямые эфиры, которые идут сейчас"
+  },
+  "labelScheduledLive": {
+    "message": "Запланированные прямые эфиры"
+  },
+  "descScheduledLive": {
+    "message": "Скрыть прямые эфиры, которые ещё не начались"
   },
   "labelPremieres": {
     "message": "Премьеры"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Миниатюры меньшего размера (требуется режим списка)"
+  },
+  "labelListDescriptions": {
+    "message": "Описания видео"
+  },
+  "descListDescriptions": {
+    "message": "Скрыть описания видео в режиме списка"
   }
 }

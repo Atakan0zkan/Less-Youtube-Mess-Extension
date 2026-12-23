@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "ভিডিও প্লেয়ার"
   },
+  "groupListView": {
+    "message": "লিস্ট ভিউ"
+  },
   "groupMisc": {
     "message": "অন্যান্য"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premium প্রচারের পপ-আপ লুকান"
   },
-  "labelLiveStreams": {
-    "message": "লাইভ স্ট্রিম"
+  "labelOngoingLive": {
+    "message": "চলমান লাইভ স্ট্রিম"
   },
-  "descLiveStreams": {
-    "message": "আসন্ন ও চলমান লাইভ স্ট্রিম লুকান"
+  "descOngoingLive": {
+    "message": "এখন চলছে এমন লাইভ স্ট্রিম লুকান"
+  },
+  "labelScheduledLive": {
+    "message": "নির্ধারিত লাইভ স্ট্রিম"
+  },
+  "descScheduledLive": {
+    "message": "এখনও শুরু হয়নি এমন লাইভ স্ট্রিম লুকান"
   },
   "labelPremieres": {
     "message": "প্রিমিয়ার"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "ছোট থাম্বনেইল ব্যবহার করুন (লিস্ট ভিউ চালু থাকতে হবে)"
+  },
+  "labelListDescriptions": {
+    "message": "ভিডিওর বিবরণ"
+  },
+  "descListDescriptions": {
+    "message": "লিস্ট ভিউতে ভিডিওর বিবরণ লুকান"
   }
 }

@@ -14,7 +14,9 @@ self.SETTINGS_KEYS = [
     'hide_left_nav',
     'list_view',
     'compact_list_view',
-    'hide_live',
+    'hide_list_descriptions',
+    'hide_ongoing_live',
+    'hide_scheduled_live',
     'hide_premieres',
     'hide_shorts',
     'hide_sidebar',
@@ -42,7 +44,9 @@ self.DEFAULTS = {
     hide_left_nav: false,
     list_view: false,
     compact_list_view: false,
-    hide_live: false,
+    hide_list_descriptions: false,
+    hide_ongoing_live: false,
+    hide_scheduled_live: false,
     hide_premieres: false,
     hide_shorts: false,
     hide_sidebar: false,
@@ -135,10 +139,12 @@ self.SELECTORS = {
     ],
 };
 
-// Settings replaced in 1.8.7. Their stored values seed the new keys once, then
+// Settings replaced in 1.8.7 and 1.8.8. Their stored values seed the new keys once, then
 // the popup removes them from sync storage. A removed feature maps to [].
+// Newer keys come first: the first stored value found for a replacement wins.
 self.LEGACY_SETTINGS = {
-    hide_live_premiere: ['hide_live', 'hide_premieres'],
+    hide_live: ['hide_ongoing_live', 'hide_scheduled_live'],
+    hide_live_premiere: ['hide_ongoing_live', 'hide_scheduled_live', 'hide_premieres'],
     hide_hype_button: []
 };
 self.SETTINGS_STORAGE_KEYS = [...self.SETTINGS_KEYS, ...Object.keys(self.LEGACY_SETTINGS)];

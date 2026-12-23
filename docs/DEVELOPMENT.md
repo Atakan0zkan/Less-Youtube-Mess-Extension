@@ -44,7 +44,7 @@ The main pattern is:
 - The extension is intentionally dependency-free.
 - New installs start with the extension enabled, but every feature setting defaults to off until the user chooses it.
 - Most hiding is CSS-first for speed and low layout churn.
-- `shared/constants.js` is the source of truth for the 25 feature settings, defaults, and selector lists.
+- `shared/constants.js` is the source of truth for the 27 feature settings, defaults, and selector lists.
 - Settings loaded from `chrome.storage.sync` are normalized to strict booleans in both the content script and popup so legacy values such as `"false"` do not behave as enabled.
 - The global `extension_enabled` toggle is stored in `chrome.storage.local` and is normalized when read.
 - The manifest is scoped to `https://www.youtube.com/*` and sets `minimum_chrome_version` to Chrome 105 because the CSS layer depends on `:has()`.
@@ -53,12 +53,14 @@ The main pattern is:
 - Subscriptions list view avoids absolute positioning inside YouTube components because YouTube wrappers often use `contain`, `isolation`, and nested positioning.
 - List View preserves native hover previews and watched/resume red progress bars together. Both were user-confirmed working on 2026-08-18; do not force thumbnail host sizing/display.
 - Video descriptions in list view are fetched lazily with `IntersectionObserver`, session caching, a high queue cap, concurrency limiting, origin validation and `credentials: "omit"`. New description fetches pause while the tab is hidden.
+- `compact_list_view` and `hide_list_descriptions` depend on `list_view`: the popup locks both rows while List View is off. Turning List View off clears the compact setting but keeps the description choice. With descriptions hidden no description request is sent.
+- `LEGACY_SETTINGS` maps replaced keys to their successors. `hide_live` (1.8.7) seeds both `hide_ongoing_live` and `hide_scheduled_live`, so nobody loses a choice on update; the popup then removes the old key.
 - A description request is a same-origin `POST` to YouTube's internal `/youtubei/v1/player` endpoint that asks for `videoDetails.shortDescription` only (about 1-3 KB). It sends the video ID, page language and a fixed client version, and only for links that resolve to a canonical watch URL with a valid 11-character ID. Redirects are rejected, referrers omitted, and decoded input is capped at 15,000 bytes. Watch pages are not used: their description sits after roughly 830 KB of inline data (measured 2026-12).
 - YouTube keeps visited pages in the DOM as hidden `ytd-browse` elements and sets `page-subtype` itself. The extension reads that attribute and never writes it.
-- Scheduled streams and premieres carry the same "Upcoming" badge; only the schedule line separates them. Real texts for all supported languages are in `tests/helpers/live-texts.cjs`.
+- Scheduled streams and premieres carry the same "Upcoming" badge; only the schedule line separates them. Cards are marked `live` (on air now), `scheduled` or `premiere`, one per setting. Marked cards are read again on every pass because a scheduled stream becomes live in place; only ordinary uploads are cached. Real texts for all supported languages are in `tests/helpers/live-texts.cjs`.
 - The guide can be one merged section (signed-out pages). Section settings then hide only the matching entries, never the section that contains Home.
 - `page-audio-bridge.js` is a minimal web-accessible resource that runs in YouTube's page context only to request original audio through YouTube's internal player methods. The audio-track/dubbing menu remains visible for manual selection.
-- Popup UI localization covers 24 Chrome locale folders, each with the same 63 message keys, including localized language-button tooltips and screen-reader labels. Arabic and Persian use right-to-left layout; the English override restores left-to-right layout.
+- Popup UI localization covers 24 Chrome locale folders, each with the same 68 message keys, including localized language-button tooltips and screen-reader labels. Arabic and Persian use right-to-left layout; the English override restores left-to-right layout.
 - The popup `ENG` override is stored in `chrome.storage.local` as a UI preference. It only loads `_locales/en/messages.json` inside the popup and does not affect YouTube content scripts or sync settings.
 - `selfDiagnose()` is intentionally conservative: the delayed subscriptions outer-structure warning should fire only when watch links exist but no known subscription item or lockup containers are found.
 

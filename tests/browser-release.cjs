@@ -51,10 +51,11 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
 
     for (const key of keys) {
         await check(`popup round-trip ${key}`, async () => {
-            if (key === 'compact_list_view') await clickSetting('list_view', true);
+            const needsListView = ['compact_list_view', 'hide_list_descriptions'].includes(key);
+            if (needsListView) await clickSetting('list_view', true);
             await clickSetting(key, true);
             await clickSetting(key, false);
-            if (key === 'compact_list_view') await clickSetting('list_view', false);
+            if (needsListView) await clickSetting('list_view', false);
         });
     }
 
@@ -63,8 +64,11 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
         await clickSetting('compact_list_view', true);
         await reloadPopup();
         assert.equal(await popup.evaluate("document.querySelector('#compact_list_view').checked && !document.querySelector('#compact_list_view').disabled"), true);
+        await clickSetting('hide_list_descriptions', true);
         await clickSetting('list_view', false);
         await until(async () => await stored('compact_list_view') === false, 'compact automatically cleared');
+        assert.equal(await popup.evaluate("document.querySelector('#hide_list_descriptions').disabled && document.querySelector('#hide_list_descriptions').checked"), true, 'the description choice is kept but locked');
+        assert.equal(await stored('hide_list_descriptions'), true);
         assert.equal(await popup.evaluate("document.querySelector('#compact_list_view').disabled && !document.querySelector('#compact_list_view').checked"), true);
         await popup.send('Page.bringToFront');
         await popup.evaluate("document.querySelector('.group-header').scrollIntoView(); document.querySelector('.group-header').focus()");
@@ -277,7 +281,7 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
 
     await check('live and premiere text signals do not hide normal uploads and reset recycled cards', async () => {
         await page.evaluate(`(() => {
-            for (const [id,text] of [['regular','Uploaded yesterday'],['premiere','İLK GÖSTERİM'],['live-local','CANLI']]) {
+            for (const [id,text] of [['regular','Uploaded yesterday'],['premiere','İLK GÖSTERİM'],['live-local','CANLI'],['scheduled-local','YAKINDA']]) {
                 const item = document.createElement('ytd-rich-item-renderer'); item.id = id;
                 const link = document.createElement('a'); link.id = 'video-title-link'; link.href='/watch?v=12345678901'; link.textContent = id;
                 const badge = document.createElement('span'); badge.className = 'badge-shape-wiz__text'; badge.textContent = text;
@@ -286,12 +290,18 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
         })()`);
         await settings({ hide_premieres: true });
         await until(async () => await display('#premiere') === 'none', 'premiere hidden');
-        assert.notEqual(await display('#live-local'), 'none', 'live stays visible with only premieres hidden');
-        await settings({ hide_premieres: false, hide_live: true });
+        for (const selector of ['#live-local', '#scheduled-local']) assert.notEqual(await display(selector), 'none', `${selector} stays visible with only premieres hidden`);
+        await settings({ hide_premieres: false, hide_scheduled_live: true });
+        await until(async () => await display('#scheduled-local') === 'none', 'scheduled hidden');
+        for (const selector of ['#live-local', '#premiere']) await until(async () => await display(selector) !== 'none', `${selector} visible with only scheduled hidden`);
+        await page.evaluate("document.querySelector('#scheduled-local span').textContent='CANLI'; document.querySelector('ytd-app').append(document.createElement('i'))");
+        await until(async () => await display('#scheduled-local') !== 'none', 'a scheduled stream returns once it is live');
+        await page.evaluate("document.querySelector('#scheduled-local span').textContent='YAKINDA'");
+        await settings({ hide_scheduled_live: false, hide_ongoing_live: true });
         await until(async () => await display('#live-local') === 'none', 'live hidden');
-        await until(async () => await display('#premiere') !== 'none', 'premiere visible with only live hidden');
-        await settings({ hide_live: true, hide_premieres: true });
-        for (const selector of ['#premiere', '#live-local']) await until(async () => await display(selector) === 'none', selector);
+        for (const selector of ['#scheduled-local', '#premiere']) await until(async () => await display(selector) !== 'none', `${selector} visible with only live hidden`);
+        await settings({ hide_ongoing_live: true, hide_scheduled_live: true, hide_premieres: true });
+        for (const selector of ['#premiere', '#live-local', '#scheduled-local']) await until(async () => await display(selector) === 'none', selector);
         assert.notEqual(await display('#regular'), 'none');
         await page.evaluate("document.querySelector('#premiere a').href='/watch?v=ABCDEFGHIJK'; document.querySelector('#premiere span').remove()");
         await until(async () => await display('#premiere') !== 'none', 'recycled normal upload');
@@ -308,6 +318,12 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
         assert.equal(network.descriptions - before, 1);
         await content("fetchVideoDescription('/watch?v=zzzzzzzzzzz&t=5')");
         assert.equal(network.descriptions - before, 1);
+        await settings({ hide_list_descriptions: true });
+        await until(() => page.evaluate("document.querySelectorAll('.custom-description').length === 0"), 'descriptions switched off');
+        assert.equal(await prop('#list-img', 'width'), '260px', 'List View stays on without descriptions');
+        await settings({ hide_list_descriptions: false });
+        await until(() => page.evaluate("!!document.querySelector('#list-item .custom-description')"), 'descriptions switched back on');
+        assert.equal(network.descriptions - before, 1, 'the cached text is reused');
         await settings({ list_view: false });
         assert.equal(await page.evaluate("document.querySelectorAll('.custom-description').length"), 0);
         assert.equal(await content('activeControllers.size + activeFetches + fetchQueue.length'), 0);
@@ -354,7 +370,7 @@ module.exports = async function releaseChecks({ page, popup, settings, navigate,
 
     await check('large subscription fixture stays within feature-pass CPU and resource budgets', async () => {
         await navigate('https://www.youtube.com/feed/subscriptions');
-        await settings({ list_view: true, hide_live: true, hide_premieres: true, hide_likes: true, hide_create_button: true, hide_premium_popups: true });
+        await settings({ list_view: true, hide_ongoing_live: true, hide_scheduled_live: true, hide_premieres: true, hide_likes: true, hide_create_button: true, hide_premium_popups: true });
         await page.evaluate(`(() => {
             const contents = document.querySelector('ytd-rich-grid-renderer > #contents');
             for(let index=0;index<300;index++) {

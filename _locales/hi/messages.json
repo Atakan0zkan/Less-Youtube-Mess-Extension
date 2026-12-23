@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "वीडियो प्लेयर"
   },
+  "groupListView": {
+    "message": "सूची दृश्य"
+  },
   "groupMisc": {
     "message": "अन्य"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "YouTube Premium के प्रचार पॉपअप छिपाएं"
   },
-  "labelLiveStreams": {
-    "message": "लाइव स्ट्रीम"
+  "labelOngoingLive": {
+    "message": "चल रही लाइव स्ट्रीम"
   },
-  "descLiveStreams": {
-    "message": "आने वाली और चल रही लाइव स्ट्रीम छिपाएं"
+  "descOngoingLive": {
+    "message": "अभी चल रही लाइव स्ट्रीम छिपाएं"
+  },
+  "labelScheduledLive": {
+    "message": "शेड्यूल की गई लाइव स्ट्रीम"
+  },
+  "descScheduledLive": {
+    "message": "वे लाइव स्ट्रीम छिपाएं जो अभी शुरू नहीं हुई हैं"
   },
   "labelPremieres": {
     "message": "प्रीमियर"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "छोटे थंबनेल (सूची दृश्य चालू होना चाहिए)"
+  },
+  "labelListDescriptions": {
+    "message": "वीडियो के विवरण"
+  },
+  "descListDescriptions": {
+    "message": "सूची दृश्य में वीडियो के विवरण छिपाएं"
   }
 }

@@ -77,10 +77,10 @@ function popupContext(locale, rejectEnglish = false) {
     return { document, button, run, writes, warnings, checkBindings, fetches: () => fetches };
 }
 
-test('localization: all 24 catalogs have 63 valid messages and compatible placeholders', () => {
+test('localization: all 24 catalogs have 68 valid messages and compatible placeholders', () => {
     assert.equal(locales.length, 24);
     const keys = Object.keys(catalogs.en).sort();
-    assert.equal(keys.length, 63);
+    assert.equal(keys.length, 68);
     for (const locale of locales) {
         const catalog = catalogs[locale];
         assert.deepEqual(Object.keys(catalog).sort(), keys, locale);

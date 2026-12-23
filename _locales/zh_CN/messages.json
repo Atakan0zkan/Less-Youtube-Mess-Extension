@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "视频播放器"
   },
+  "groupListView": {
+    "message": "列表视图"
+  },
   "groupMisc": {
     "message": "其他"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "隐藏 YouTube Premium 的推广弹窗"
   },
-  "labelLiveStreams": {
-    "message": "直播"
+  "labelOngoingLive": {
+    "message": "正在进行的直播"
   },
-  "descLiveStreams": {
-    "message": "隐藏即将开始和正在进行的直播"
+  "descOngoingLive": {
+    "message": "隐藏当前正在进行的直播"
+  },
+  "labelScheduledLive": {
+    "message": "预定的直播"
+  },
+  "descScheduledLive": {
+    "message": "隐藏尚未开始的直播"
   },
   "labelPremieres": {
     "message": "首播"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "使用更小的缩略图（需要开启列表视图）"
+  },
+  "labelListDescriptions": {
+    "message": "视频说明"
+  },
+  "descListDescriptions": {
+    "message": "在列表视图中隐藏视频说明"
   }
 }

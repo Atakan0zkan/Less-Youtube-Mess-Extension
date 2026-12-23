@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "مشغّل الفيديو"
   },
+  "groupListView": {
+    "message": "عرض القائمة"
+  },
   "groupMisc": {
     "message": "أخرى"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "إخفاء نوافذ الترويج لاشتراك YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "البث المباشر"
+  "labelOngoingLive": {
+    "message": "البث المباشر الجاري"
   },
-  "descLiveStreams": {
-    "message": "إخفاء البث المباشر الحالي والقادم"
+  "descOngoingLive": {
+    "message": "إخفاء البث المباشر الجاري الآن"
+  },
+  "labelScheduledLive": {
+    "message": "البث المباشر المجدول"
+  },
+  "descScheduledLive": {
+    "message": "إخفاء البث المباشر الذي لم يبدأ بعد"
   },
   "labelPremieres": {
     "message": "العروض الأولى"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "استخدام صور مصغّرة أصغر (يتطلب عرض القائمة)"
+  },
+  "labelListDescriptions": {
+    "message": "أوصاف الفيديوهات"
+  },
+  "descListDescriptions": {
+    "message": "إخفاء أوصاف الفيديوهات في عرض القائمة"
   }
 }

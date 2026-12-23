@@ -249,6 +249,48 @@
       </div>
     </div>
 
+    <!-- List View -->
+    <div class="settings-group" data-group="list_view">
+      <button class="group-header" type="button" data-i18n="groupListView" aria-expanded="true" aria-controls="list_view_content">Listview</button>
+      <div class="settings-group__content" id="list_view_content" role="region" data-i18n-aria="groupListView" aria-label="Listview">
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <span class="setting-label" data-i18n="labelListView">List View</span>
+            <span class="setting-desc" data-i18n="descListView">Show subscriptions as a list</span>
+          </div>
+          <label class="toggle-switch" data-i18n-aria="descListView" aria-label="Show subscriptions as a list">
+            <input type="checkbox" id="list_view" role="switch" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- IMPROVE-03: Compact List View — only effective when List View is also enabled -->
+        <div class="setting-item" id="compact_list_view_item">
+          <div class="setting-info">
+            <span class="setting-label" data-i18n="labelCompactListView">Compact List View</span>
+            <span class="setting-desc" data-i18n="descCompactListView">Smaller thumbnails (requires List View)</span>
+          </div>
+          <label class="toggle-switch" data-i18n-aria="descCompactListView" aria-label="Smaller thumbnails (requires List View)">
+            <input type="checkbox" id="compact_list_view" role="switch" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Only effective when List View is also enabled; its value is kept while List View is off -->
+        <div class="setting-item" id="hide_list_descriptions_item">
+          <div class="setting-info">
+            <span class="setting-label" data-i18n="labelListDescriptions">Video Descriptions</span>
+            <span class="setting-desc" data-i18n="descListDescriptions">Hide video descriptions in List View</span>
+          </div>
+          <label class="toggle-switch" data-i18n-aria="descListDescriptions" aria-label="Hide video descriptions in List View">
+            <input type="checkbox" id="hide_list_descriptions" role="switch" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
     <!-- Misc -->
     <div class="settings-group" data-group="misc">
       <button class="group-header" type="button" data-i18n="groupMisc" aria-expanded="true" aria-controls="misc_content">Misc</button>
@@ -267,11 +309,22 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <span class="setting-label" data-i18n="labelLiveStreams">Live Streams</span>
-            <span class="setting-desc" data-i18n="descLiveStreams">Hide ongoing and scheduled live streams</span>
+            <span class="setting-label" data-i18n="labelOngoingLive">Ongoing Live Streams</span>
+            <span class="setting-desc" data-i18n="descOngoingLive">Hide live streams that are on air now</span>
           </div>
-          <label class="toggle-switch" data-i18n-aria="descLiveStreams" aria-label="Hide ongoing and scheduled live streams">
-            <input type="checkbox" id="hide_live" role="switch" />
+          <label class="toggle-switch" data-i18n-aria="descOngoingLive" aria-label="Hide live streams that are on air now">
+            <input type="checkbox" id="hide_ongoing_live" role="switch" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <span class="setting-label" data-i18n="labelScheduledLive">Scheduled Live Streams</span>
+            <span class="setting-desc" data-i18n="descScheduledLive">Hide live streams that have not started yet</span>
+          </div>
+          <label class="toggle-switch" data-i18n-aria="descScheduledLive" aria-label="Hide live streams that have not started yet">
+            <input type="checkbox" id="hide_scheduled_live" role="switch" />
             <span class="slider"></span>
           </label>
         </div>
@@ -305,29 +358,6 @@
           </div>
           <label class="toggle-switch" data-i18n-aria="descDefaultSubs" aria-label="Auto-redirect homepage to feed">
             <input type="checkbox" id="default_subscriptions" role="switch" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-item">
-          <div class="setting-info">
-            <span class="setting-label" data-i18n="labelListView">List View</span>
-            <span class="setting-desc" data-i18n="descListView">Show subscriptions as a list</span>
-          </div>
-          <label class="toggle-switch" data-i18n-aria="descListView" aria-label="Show subscriptions as a list">
-            <input type="checkbox" id="list_view" role="switch" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <!-- IMPROVE-03: Compact List View — only effective when List View is also enabled -->
-        <div class="setting-item" id="compact_list_view_item">
-          <div class="setting-info">
-            <span class="setting-label" data-i18n="labelCompactListView">Compact List View</span>
-            <span class="setting-desc" data-i18n="descCompactListView">Smaller thumbnails (requires List View)</span>
-          </div>
-          <label class="toggle-switch" data-i18n-aria="descCompactListView" aria-label="Smaller thumbnails (requires List View)">
-            <input type="checkbox" id="compact_list_view" role="switch" />
             <span class="slider"></span>
           </label>
         </div>

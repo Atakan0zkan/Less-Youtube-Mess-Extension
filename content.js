@@ -222,7 +222,7 @@ if (isExtensionValid()) {
             for (const key of SETTINGS_KEYS) {
                 if (key in changes) {
                     cachedSettings[key] = coerceSettingValue(key, changes[key].newValue);
-                    if (key === 'list_view' && cachedSettings[key] === false) {
+                    if ((key === 'list_view' && !cachedSettings[key]) || (key === 'hide_list_descriptions' && cachedSettings[key])) {
                         resetDescriptionPipeline({ clearDom: true });
                     }
                     if (key === 'disable_auto_dubbing') {
@@ -295,7 +295,8 @@ function getScheduleTexts(metadata) {
     return (parts.length > 0 ? parts : [metadata.textContent || '']).filter(text => /\p{Nd}/u.test(text));
 }
 
-// Returns 'live', 'premiere' or null, plus whether the card had rendered enough to cache.
+// Returns 'live' (on air now), 'scheduled', 'premiere' or null, plus whether the card had
+// rendered enough to cache.
 function classifyLiveItem(item) {
     const badgeTexts = queryAll(item, SELECTORS.LIVE_BADGE_TEXT)
         .filter(isOutsideAvatar)
@@ -306,21 +307,25 @@ function classifyLiveItem(item) {
     const hasLiveStructure = queryAll(item, SELECTORS.LIVE_STRUCTURAL).some(isOutsideAvatar);
     const hasReminder = Array.from(item.querySelectorAll('button, yt-button-shape'))
         .some(btn => LIVE_PREMIERE_PATTERNS.reminderButton.test(`${btn.textContent || ''} ${btn.getAttribute?.('aria-label') || ''}`));
-    const isUpcoming = hasReminder ||
-        badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.upcomingBadge, text));
+    const hasBadge = pattern => badgeTexts.some(text => matchesLocalized(pattern, text));
+    const isUpcoming = hasReminder || hasBadge(LIVE_PREMIERE_PATTERNS.upcomingBadge);
     const hasSchedule = pattern => scheduleTexts.some(text => pattern.test(text) &&
         (isUpcoming || LIVE_PREMIERE_PATTERNS.dateOrTime.test(text)));
     // Metadata renders before lazy thumbnail badges, so only a badge makes the card cacheable.
-    // An upcoming card also needs its schedule line before live and premiere can be told apart.
+    // An upcoming card also needs its schedule line before a stream and a premiere can be told apart.
     const ready = hasLiveStructure || (badgeTexts.length > 0 && (!isUpcoming || scheduleTexts.length > 0));
 
-    const isPremiere = badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.premiereBadge, text)) ||
+    const isPremiere = hasBadge(LIVE_PREMIERE_PATTERNS.premiereBadge) ||
         hasSchedule(LIVE_PREMIERE_PATTERNS.premiereScheduledText);
     if (isPremiere) return { kind: 'premiere', ready };
 
-    const isLive = hasLiveStructure || isUpcoming ||
-        badgeTexts.some(text => matchesLocalized(LIVE_PREMIERE_PATTERNS.liveBadge, text)) ||
-        hasSchedule(LIVE_PREMIERE_PATTERNS.scheduledText);
+    // The live badge class is definitive. Badge text is not: "upcoming" can contain the word
+    // for live (Hindi "जल्द ही लाइव होने वाला है"), so it is checked before the live text.
+    if (!hasLiveStructure && (isUpcoming || hasSchedule(LIVE_PREMIERE_PATTERNS.scheduledText))) {
+        return { kind: 'scheduled', ready };
+    }
+
+    const isLive = hasLiveStructure || hasBadge(LIVE_PREMIERE_PATTERNS.liveBadge);
     return { kind: isLive ? 'live' : null, ready };
 }
 
@@ -340,8 +345,10 @@ function markLiveAndPremieres(items) {
         } else {
             item.removeAttribute(LIVE_KIND_ATTR); // Reset in case of recycle
         }
-        // Cards render badges lazily; cache only once something classifiable exists.
-        if (ready) {
+        // Cards render badges lazily; cache only once something classifiable exists. Streams and
+        // premieres are read again on every pass: the same video moves from scheduled to live to
+        // a normal upload, and YouTube updates its card in place.
+        if (ready && !kind) {
             item.setAttribute(LIVE_CHECKED_ATTR, videoId);
         } else {
             item.removeAttribute(LIVE_CHECKED_ATTR);
@@ -505,11 +512,11 @@ function runFeatures() {
             return items;
         };
 
-        if (cachedSettings.hide_live || cachedSettings.hide_premieres) {
+        if (cachedSettings.hide_ongoing_live || cachedSettings.hide_scheduled_live || cachedSettings.hide_premieres) {
             markLiveAndPremieres(getLiveCandidateItems());
         }
 
-        if (cachedSettings.list_view && isSubscriptionsPage()) {
+        if (shouldShowDescriptions()) {
             // List View CSS relies on the page-subtype YouTube sets itself. Do not write it here:
             // several ytd-browse pages stay cached and the first one is often a hidden Home.
             // processSubscriptionsHeader disabled — avatar uses YouTube's default layout

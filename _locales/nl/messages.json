@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Videospeler"
   },
+  "groupListView": {
+    "message": "Lijstweergave"
+  },
   "groupMisc": {
     "message": "Overig"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Verberg pop-ups voor YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "Livestreams"
+  "labelOngoingLive": {
+    "message": "Lopende livestreams"
   },
-  "descLiveStreams": {
-    "message": "Verberg geplande en lopende livestreams"
+  "descOngoingLive": {
+    "message": "Verberg livestreams die nu bezig zijn"
+  },
+  "labelScheduledLive": {
+    "message": "Geplande livestreams"
+  },
+  "descScheduledLive": {
+    "message": "Verberg livestreams die nog niet zijn begonnen"
   },
   "labelPremieres": {
     "message": "Premières"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Gebruik kleinere miniaturen (vereist Lijstweergave)"
+  },
+  "labelListDescriptions": {
+    "message": "Videobeschrijvingen"
+  },
+  "descListDescriptions": {
+    "message": "Verberg videobeschrijvingen in Lijstweergave"
   }
 }

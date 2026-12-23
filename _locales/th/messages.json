@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "เครื่องเล่นวิดีโอ"
   },
+  "groupListView": {
+    "message": "มุมมองรายการ"
+  },
   "groupMisc": {
     "message": "อื่นๆ"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "ซ่อนป๊อปอัปโปรโมต YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "สตรีมสด"
+  "labelOngoingLive": {
+    "message": "สตรีมสดที่กำลังถ่ายทอด"
   },
-  "descLiveStreams": {
-    "message": "ซ่อนสตรีมสดที่กำลังถ่ายทอดหรือกำหนดไว้ล่วงหน้า"
+  "descOngoingLive": {
+    "message": "ซ่อนสตรีมสดที่กำลังถ่ายทอดอยู่ในขณะนี้"
+  },
+  "labelScheduledLive": {
+    "message": "สตรีมสดที่กำหนดเวลาไว้"
+  },
+  "descScheduledLive": {
+    "message": "ซ่อนสตรีมสดที่ยังไม่เริ่ม"
   },
   "labelPremieres": {
     "message": "พรีเมียร์"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "ใช้ภาพขนาดย่อที่เล็กลง (ต้องเปิดมุมมองรายการ)"
+  },
+  "labelListDescriptions": {
+    "message": "คำอธิบายวิดีโอ"
+  },
+  "descListDescriptions": {
+    "message": "ซ่อนคำอธิบายวิดีโอในมุมมองรายการ"
   }
 }

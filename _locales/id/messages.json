@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Pemutar Video"
   },
+  "groupListView": {
+    "message": "Tampilan daftar"
+  },
   "groupMisc": {
     "message": "Lainnya"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Sembunyikan pop-up promosi YouTube Premium"
   },
-  "labelLiveStreams": {
-    "message": "Siaran langsung"
+  "labelOngoingLive": {
+    "message": "Siaran langsung yang berlangsung"
   },
-  "descLiveStreams": {
-    "message": "Sembunyikan siaran langsung yang sedang berlangsung atau dijadwalkan"
+  "descOngoingLive": {
+    "message": "Sembunyikan siaran langsung yang sedang tayang"
+  },
+  "labelScheduledLive": {
+    "message": "Siaran langsung terjadwal"
+  },
+  "descScheduledLive": {
+    "message": "Sembunyikan siaran langsung yang belum dimulai"
   },
   "labelPremieres": {
     "message": "Penayangan perdana"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Thumbnail lebih kecil (memerlukan Tampilan daftar)"
+  },
+  "labelListDescriptions": {
+    "message": "Deskripsi video"
+  },
+  "descListDescriptions": {
+    "message": "Sembunyikan deskripsi video di Tampilan daftar"
   }
 }

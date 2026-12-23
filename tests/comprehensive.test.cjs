@@ -5,7 +5,7 @@
 // Less Youtube Mess — Comprehensive AI-less static + unit suite.
 // Zero dependencies. Runs with: node --test tests/comprehensive.test.cjs
 // Complements tests/regression.test.cjs (13 focused lifecycle tests) with
-// contract/policy/normalization coverage for all 25 settings. No network,
+// contract/policy/normalization coverage for all 27 settings. No network,
 // no browser, no AI, no tokens — pure dumb assertions for CI blocking job.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -48,10 +48,10 @@ test('static: package version matches manifest', () => {
   assert.equal(pkg.scripts.test, 'node --test');
 });
 
-test('static: 25 settings contract — keys, defaults, popup inputs', () => {
+test('static: 27 settings contract — keys, defaults, popup inputs', () => {
   const env = environment('popup.js');
   const keys = env.context.SETTINGS_KEYS;
-  assert.equal(keys.length, 25);
+  assert.equal(keys.length, 27);
   assert.ok(Object.values(env.context.DEFAULTS).every((v) => v === false));
   const inputs = [...source('popup.html').matchAll(/<input[^>]*id="([^"]+)"/g)].map((x) => x[1]).sort();
   assert.deepEqual(inputs, Array.from(keys).sort());
@@ -62,7 +62,7 @@ test('static: 25 settings contract — keys, defaults, popup inputs', () => {
   assert.ok(!keys.includes('collapsed_groups'));
 });
 
-test('static: popup wiring — ENG, power, compact dependency', () => {
+test('static: popup wiring — ENG, power, List View group and dependencies', () => {
   const html = source('popup.html');
   const js = source('popup.js');
   assert.ok(html.includes('id="language-toggle"'));
@@ -70,15 +70,17 @@ test('static: popup wiring — ENG, power, compact dependency', () => {
   assert.ok(html.includes('id="compact_list_view"'));
   assert.ok(js.includes('popup_language_override'));
   assert.ok(js.includes('applyExtensionDisabledState'));
-  assert.ok(js.includes('updateCompactRowState'));
+  assert.ok(js.includes('updateListViewRowStates'));
+  const group = html.match(/data-group="list_view">[\s\S]*?(?=<div class="settings-group"|<div class="popup-footer")/)[0];
+  assert.deepEqual([...group.matchAll(/<input[^>]*id="([^"]+)"/g)].map(match => match[1]), ['list_view', 'compact_list_view', 'hide_list_descriptions']);
   assert.ok(html.includes('aria-pressed'));
 });
 
-test('static: locales — 24 folders, 63 keys, same set, no empty', () => {
+test('static: locales — 24 folders, 68 keys, same set, no empty', () => {
   const locales = readdirSync(join(root, '_locales'));
   assert.equal(locales.length, 24);
   const enKeys = Object.keys(JSON.parse(source('_locales/en/messages.json'))).sort();
-  assert.equal(enKeys.length, 63);
+  assert.equal(enKeys.length, 68);
   assert.ok(enKeys.includes('extDescription'));
   for (const locale of locales) {
     const data = JSON.parse(source(`_locales/${locale}/messages.json`));
@@ -161,12 +163,12 @@ test('unit: shouldRedirectToSubscriptions — homepage only', () => {
   assert.equal(env.run('shouldRedirectToSubscriptions("not a url")'), false);
 });
 
-test('unit: applySettings maps all 25 keys, strips when disabled', () => {
+test('unit: applySettings maps all 27 keys, strips when disabled', () => {
   const env = environment('content.js');
   env.run('extensionEnabled = true; applySettings({ hide_shorts: true })');
   assert.equal(env.document.documentElement.getAttribute('hide_shorts'), 'true');
   assert.equal(env.document.documentElement.getAttribute('hide_comments'), 'false');
-  assert.equal(env.run('SETTINGS_KEYS.length'), 25);
+  assert.equal(env.run('SETTINGS_KEYS.length'), 27);
   env.run('extensionEnabled = false; applySettings(cachedSettings)');
   for (const k of env.run('SETTINGS_KEYS')) {
     assert.equal(env.document.documentElement.getAttribute(k), null, k);
@@ -279,10 +281,10 @@ test('unit: live/premiere marking — structural, badge, reminder, schedule, rec
   env.context.item = subItem({ href: '/watch?v=abcdefghijk', overlay: true });
   env.run('markLiveAndPremieres([item])');
   assert.equal(kind('item'), 'live');
-  assert.equal(env.run(`item.getAttribute('data-live-checked')`), 'https://www.youtube.com/watch?v=abcdefghijk');
+  assert.equal(env.run(`item.getAttribute('data-live-checked')`), null, 'a stream is read again because its state changes');
 
   // Uppercase Turkish I/İ cases also have a dedicated lifecycle regression test.
-  for (const [badge, expected] of [['Canlı', 'live'], ['Upcoming', 'live'], ['Premiere', 'premiere'], ['İlk gösterim', 'premiere'], ['12:34', null]]) {
+  for (const [badge, expected] of [['Canlı', 'live'], ['Upcoming', 'scheduled'], ['Premiere', 'premiere'], ['İlk gösterim', 'premiere'], ['12:34', null]]) {
     env.context.badgeItem = subItem({ href: '/watch?v=abcdefghijk', badge });
     env.run('markLiveAndPremieres([badgeItem])');
     assert.equal(kind('badgeItem'), expected, badge);
@@ -290,11 +292,11 @@ test('unit: live/premiere marking — structural, badge, reminder, schedule, rec
 
   env.context.item3 = subItem({ href: '/watch?v=abcdefghijk', button: 'Remind me' });
   env.run('markLiveAndPremieres([item3])');
-  assert.equal(kind('item3'), 'live');
+  assert.equal(kind('item3'), 'scheduled');
 
   env.context.scheduled = subItem({ href: '/watch?v=abcdefghijk', meta: '2 waiting Scheduled for 12/6/26' });
   env.run('markLiveAndPremieres([scheduled])');
-  assert.equal(kind('scheduled'), 'live');
+  assert.equal(kind('scheduled'), 'scheduled');
 
   env.context.premiereMeta = subItem({ href: '/watch?v=abcdefghijk', meta: 'Premieres 12/6/26, 8:00 PM' });
   env.run('markLiveAndPremieres([premiereMeta])');
@@ -333,13 +335,16 @@ test('unit: live/premiere marking — structural, badge, reminder, schedule, rec
 
 test('unit: legacy live/premiere and hype settings migrate without overriding new keys', () => {
   const env = environment('content.js');
-  assert.deepEqual(
-    JSON.parse(env.run(`JSON.stringify((({ hide_live, hide_premieres }) => ({ hide_live, hide_premieres }))(normalizeSettings({ hide_live_premiere: true })))`)),
-    { hide_live: true, hide_premieres: true }
-  );
+  const migrated = raw => JSON.parse(env.run(`JSON.stringify((({ hide_ongoing_live, hide_scheduled_live, hide_premieres }) =>
+    [hide_ongoing_live, hide_scheduled_live, hide_premieres])(normalizeSettings(${JSON.stringify(raw)})))`));
+  assert.deepEqual(migrated({ hide_live_premiere: true }), [true, true, true]);
+  assert.deepEqual(migrated({ hide_live: true }), [true, true, false]);
+  assert.deepEqual(migrated({ hide_live: true, hide_ongoing_live: false }), [false, true, false], 'a stored new key wins');
+  assert.deepEqual(migrated({ hide_live: false, hide_live_premiere: true }), [false, false, true], 'the newer legacy key wins');
   assert.equal(env.run('normalizeSettings({ hide_live_premiere: true, hide_premieres: false }).hide_premieres'), false);
+  assert.equal(env.run("'hide_live' in normalizeSettings({ hide_live: true })"), false);
   assert.equal(env.run(`'hide_hype_button' in normalizeSettings({ hide_hype_button: true })`), false);
-  assert.ok(env.run(`SETTINGS_STORAGE_KEYS.includes('hide_live_premiere')`));
+  for (const key of ['hide_live', 'hide_live_premiere']) assert.ok(env.run(`SETTINGS_STORAGE_KEYS.includes('${key}')`), key);
 });
 
 test('unit: like text supplement hides, skips empties, cleans on off', () => {

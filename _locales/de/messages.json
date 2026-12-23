@@ -35,6 +35,9 @@
   "groupVideoPlayer": {
     "message": "Videoplayer"
   },
+  "groupListView": {
+    "message": "Listenansicht"
+  },
   "groupMisc": {
     "message": "Sonstiges"
   },
@@ -152,11 +155,17 @@
   "descPremiumPopups": {
     "message": "Pop-ups für YouTube Premium ausblenden"
   },
-  "labelLiveStreams": {
-    "message": "Livestreams"
+  "labelOngoingLive": {
+    "message": "Laufende Livestreams"
   },
-  "descLiveStreams": {
-    "message": "Anstehende und laufende Livestreams ausblenden"
+  "descOngoingLive": {
+    "message": "Livestreams ausblenden, die gerade laufen"
+  },
+  "labelScheduledLive": {
+    "message": "Geplante Livestreams"
+  },
+  "descScheduledLive": {
+    "message": "Livestreams ausblenden, die noch nicht begonnen haben"
   },
   "labelPremieres": {
     "message": "Premieren"
@@ -187,5 +196,11 @@
   },
   "descCompactListView": {
     "message": "Kleinere Vorschaubilder (Listenansicht erforderlich)"
+  },
+  "labelListDescriptions": {
+    "message": "Videobeschreibungen"
+  },
+  "descListDescriptions": {
+    "message": "Videobeschreibungen in der Listenansicht ausblenden"
   }
 }

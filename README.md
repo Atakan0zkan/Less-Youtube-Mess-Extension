@@ -8,14 +8,14 @@ Hide distractions and keep the parts of YouTube you enjoy.
 
 ## Make YouTube Yours
 
-- Hide Shorts and Premium popups, and hide live streams and premieres separately.
+- Hide Shorts and Premium popups, and hide ongoing live streams, scheduled live streams and premieres separately.
 - Remove recommendations, comments, like counts, and end-screen suggestions.
 - Clean up the header and left navigation.
-- Browse subscriptions in List View, with an optional compact layout.
+- Browse subscriptions in List View, with an optional compact layout and optional video descriptions.
 - Blur thumbnails or stop their hover previews.
 - Turn off autoplay or prefer original audio when available.
 
-Choose from **25 individual settings**, with a popup available in **24 languages** and an English switch. Every feature is optional.
+Choose from **27 individual settings**, with a popup available in **24 languages** and an English switch. Every feature is optional.
 
 ![YouTube search results with and without Shorts](store_assets/selected-store-set/02-skip-shorts-find-videos.png)
 

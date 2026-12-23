@@ -44,7 +44,7 @@ function playerResponse(text) {
 for (const [locale, texts] of Object.entries(liveTexts)) {
     test(`live texts: ${locale} separates live, scheduled and premiere cards`, () => {
         assert.equal(classify({ badges: [texts.live], parts: ['Channel', '570'] }).kind, 'live');
-        assert.equal(classify({ badges: [texts.upcoming], parts: ['Channel', texts.scheduled] }).kind, 'live');
+        assert.equal(classify({ badges: [texts.upcoming], parts: ['Channel', texts.scheduled] }).kind, 'scheduled');
         assert.equal(classify({ badges: [texts.upcoming], parts: ['Channel', texts.premiere] }).kind, 'premiere');
     });
 }
@@ -53,12 +53,48 @@ test('live texts: channel names and view counts never classify a normal upload',
     for (const parts of [['Premiere Pro Tips', '2.2K views', '3 days ago'], ['Première', '1M'], ['Estreno TV', '12K'], ['Geplant', '4 days ago']]) {
         assert.equal(classify({ badges: ['12:34'], parts }).kind, null, parts[0]);
     }
-    assert.equal(classify({ badges: ['Upcoming'], parts: ['Premiere Pro Tips', 'Scheduled for 12/23/26, 3:00 PM'] }).kind, 'live');
+    assert.equal(classify({ badges: ['Upcoming'], parts: ['Premiere Pro Tips', 'Scheduled for 12/23/26, 3:00 PM'] }).kind, 'scheduled');
 });
 
 test('live texts: an upcoming card is re-read until its schedule line has rendered', () => {
-    assert.deepEqual(classify({ badges: ['Upcoming'], parts: [] }), { kind: 'live', cached: false });
-    assert.deepEqual(classify({ badges: ['Upcoming'], parts: ['Premieres 12/26/26, 9:00 AM'] }), { kind: 'premiere', cached: true });
+    assert.deepEqual(classify({ badges: ['Upcoming'], parts: [] }), { kind: 'scheduled', cached: false });
+    assert.deepEqual(classify({ badges: ['Upcoming'], parts: ['Premieres 12/26/26, 9:00 AM'] }), { kind: 'premiere', cached: false });
+});
+
+test('live texts: a scheduled card follows its stream to live and then to a normal upload', () => {
+    const env = environment();
+    env.context.item = card({ badges: ['Upcoming'], parts: ['Scheduled for 12/23/26, 3:00 PM'] });
+    const states = [];
+    for (const next of [null, { badges: ['LIVE'], parts: ['570 watching'] }, { badges: ['2:04:00'], parts: ['1K views'] }]) {
+        if (next) env.context.item.querySelectorAll = card(next).querySelectorAll;
+        if (next) env.context.item.querySelector = card(next).querySelector;
+        env.run('markLiveAndPremieres([item])');
+        states.push(env.context.item.getAttribute('data-lym-live-kind'));
+    }
+    assert.deepEqual(states, ['scheduled', 'live', null]);
+    assert.ok(env.context.item.hasAttribute('data-live-checked'));
+});
+
+test('descriptions: the List View switch stops requests, clears the page and restores on demand', async () => {
+    const env = environment();
+    env.context.location = FEED;
+    const { item } = descriptionItem();
+    env.context.item = item;
+    item.removeAttribute('data-desc-done');
+    let requests = 0;
+    env.context.fetch = async () => { requests++; return playerResponse('{"videoDetails":{"shortDescription":"Text"}}'); };
+    env.run('cachedSettings.list_view = true; cachedSettings.hide_list_descriptions = true; getSubscriptionItems = () => [item]; runFeatures(); fetchQueue.push(item); processQueue()');
+    await settle();
+    assert.equal(requests, 0);
+    assert.equal(item.hasAttribute('data-desc-done'), false);
+
+    env.run("cachedSettings.hide_list_descriptions = false; resetCalls = []; resetDescriptionPipeline = options => resetCalls.push(options.clearDom)");
+    env.change({ hide_list_descriptions: { newValue: true } });
+    assert.deepEqual(JSON.parse(env.run('JSON.stringify(resetCalls)')), [true]);
+    env.change({ hide_list_descriptions: { newValue: false } });
+    env.flushMicrotasks();
+    assert.equal(env.run('resetCalls.length'), 1);
+    assert.equal(item.hasAttribute('data-desc-done'), true, 'the card is queued again when switched back on');
 });
 
 test('descriptions: request one field from the same-origin player endpoint without credentials', async () => {
@@ -229,7 +265,7 @@ test('audio: selection is requested again once content replaces an ad, and only 
 
 test('popup: a rejected write restores the switch and the compact dependency', () => {
     const env = environment('popup.js');
-    for (const id of ['list_view', 'compact_list_view', 'compact_list_view_item', 'hide_shorts']) env.nodes.set(id, element());
+    for (const id of ['list_view', 'compact_list_view', 'compact_list_view_item', 'hide_list_descriptions', 'hide_list_descriptions_item', 'hide_shorts']) env.nodes.set(id, element());
     const callbacks = [];
     env.context.chrome.storage.sync.set = (value, callback) => callbacks.push(callback);
     const settleWrite = error => {
@@ -238,10 +274,11 @@ test('popup: a rejected write restores the switch and the compact dependency', (
         env.context.chrome.runtime.lastError = undefined;
     };
     env.nodes.get('list_view').checked = true;
-    env.run("saveSetting('list_view', true); updateCompactRowState(true)");
+    env.run("saveSetting('list_view', true); updateListViewRowStates(true)");
     settleWrite({ message: 'MAX_WRITE_OPERATIONS_PER_MINUTE' });
     assert.equal(env.nodes.get('list_view').checked, false);
     assert.equal(env.nodes.get('compact_list_view').disabled, true);
+    assert.equal(env.nodes.get('hide_list_descriptions').disabled, true);
     assert.equal(env.warnings.length, 1);
 
     env.nodes.get('hide_shorts').checked = true;
